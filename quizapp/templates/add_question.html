@@ -1,0 +1,84 @@
+{% extends "quizbase.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Premium Design Styling */
+    .google-card {
+        border-radius: 8px;
+        border: 1px solid #dfe1e5;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .google-input {
+        border: none;
+        border-bottom: 1px solid #ddd;
+        border-radius: 0;
+        padding: 10px 0;
+        background: transparent !important;
+        width: 100%;
+        transition: border-color 0.2s;
+    }
+    .google-input:focus {
+        border-bottom: 2px solid #4B49AC;
+        box-shadow: none;
+        outline: none;
+    }
+    .question-field-input {
+        font-size: 1.3rem;
+        font-weight: 500;
+        color: #202124;
+    }
+    .field-label {
+        font-size: 0.9rem;
+        color: #70757a;
+        font-weight: bold;
+        margin-bottom: 8px;
+        display: block;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<div class="main-panel">
+    <div class="content-wrapper">
+        
+        <div class="mb-4">
+            <h3 class="text-muted" style="font-size: 0.9rem; letter-spacing: 1px;">ADDING QUESTION TO:</h3>
+            <h2 class="fw-bold" style="color: #4B49AC;">{{ quiz.title }}</h2>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card google-card" style="border-top: 8px solid #4B49AC !important;">
+            <div class="card-body p-5">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="field-label">QUESTION TEXT</label>
+                        <textarea name="text" class="google-input question-field-input" 
+                                  placeholder="What would you like to ask?" rows="3" required></textarea>
+                    </div>
+
+                    <div class="text-end mt-5 pt-4" style="border-top: 1px solid #eee;">
+                        <a href="{% url 'quiz_list' %}" class="btn btn-light px-4 me-2">
+                            <i class="mdi mdi-arrow-left"></i> Back to List
+                        </a>
+                        <button type="submit" class="btn btn-primary px-5" style="background-color: #4B49AC; border:none;">
+                            <i class="mdi mdi-check-circle-outline"></i> Add Question
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

@@ -1,0 +1,61 @@
+{% extends "basemain.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="auth-form-light text-start py-4 px-4 px-sm-5"> 
+    
+    <h3 class="text-center mb-4 fw-bold text-secondary">Continue as Guest?</h3> 
+    
+    {% if messages %}
+        <div class="mt-3"> 
+            {% for message in messages %}
+                <div class="alert 
+                    {% if message.tags == 'error' or message.tags == 'danger' %}alert-danger
+                    {% elif message.tags == 'success' %}alert-success
+                    {% elif message.tags == 'warning' %}alert-warning
+                    {% else %}alert-info
+                    {% endif %}
+                alert-dismissible fade show mb-3" role="alert"> 
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="text-center my-4 p-3 border rounded" style="background-color: #f8f9fa;"> 
+        <p class="lead fw-medium mb-2"> You are about to gain temporary access.
+        </p>
+        <p class="text-muted mb-0 small"> Your access will be limited and will automatically **expire after 24 hours**. 
+            No registration is required.
+        </p>
+    </div>
+
+    <form class="pt-3" method="POST" action="{% url 'guest_signup' %}"> 
+        {% csrf_token %}
+
+        <div class="mt-4 d-grid gap-2"> 
+            <button type="submit" 
+                    class="btn btn-block btn-primary btn-lg fw-medium auth-form-btn"
+                    style=" #fff;">
+                ✅ GUEST ACCESS
+            </button>
+        </div>
+    </form>
+    
+    <hr class="my-4"> 
+
+    <div class="text-center mt-4 fw-light"> 
+        <p class="mb-2">Want permanent access?</p> 
+        <a href="{% url 'register' %}" class="text-primary fw-bold">Register for Full Account</a>
+    </div>
+
+    <div class="text-center mt-3 fw-light"> 
+        Already have an account? 
+        <a href="{% url 'login' %}" class="text-secondary fw-bold">Sign In</a>
+    </div>
+    
+</div>
+
+{% endblock content %}

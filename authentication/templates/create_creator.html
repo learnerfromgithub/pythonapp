@@ -1,0 +1,63 @@
+{% extends "mainbase.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="main-panel">
+    <div class="content-wrapper">
+        
+        <div class="card">
+            <div class="card-body">
+                
+               <h2>Create Content Creator</h2>
+
+                <p class="card-description">
+                    Fill out the details below to create a new quiz.
+                </p>
+
+               
+             <form method="POST">
+    {% csrf_token %}
+
+    <div class="row">
+        <!-- Username -->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="fw-bold">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="fw-bold">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter email address" required>
+            </div>
+        </div>
+
+        <!-- Password -->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="fw-bold">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Button aligned right -->
+    <div class="text-end mt-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="mdi mdi-account-plus"></i> Create Creator
+        </button>
+    </div>
+</form>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

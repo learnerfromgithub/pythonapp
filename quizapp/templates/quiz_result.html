@@ -1,0 +1,185 @@
+{% extends "homebase.html" %}
+{% load static %}
+
+{% block title %}Quiz Result | {{ result.quiz.title }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .result-card {
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        transition: 0.3s ease;
+    }
+
+    .result-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 40px rgba(0,0,0,0.12);
+    }
+
+    .stat-box {
+        border-radius: 20px;
+        background: #f9fafc;
+        padding: 20px;
+        transition: 0.3s;
+    }
+
+    .stat-box:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    .fade-in {
+        animation: fadeIn 0.9s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-lg {
+        border-radius: 14px !important;
+        padding: 12px 26px !important;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container py-5 fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <div class="card result-card p-4 border-0">
+                <div class="card-body">
+
+                    <!-- HEADER -->
+                    <div class="text-center mb-5 p-4 rounded" style="background: #eef3ff;">
+                        <h2 class="text-primary display-6 mb-3">
+                            <span style="font-size: 2.5rem;">🎉</span> Excellent Effort!
+                        </h2>
+                        <p class="fs-5 text-muted">Here is your quiz performance summary.</p>
+
+                        <div class="d-flex justify-content-center align-items-center mt-4 mb-3">
+
+                            <div class="me-4 text-center">
+                                <h1 class="display-4 fw-bold text-success">
+                                    {{ result.percentage|floatformat:0 }}%
+                                </h1>
+                                <span class="text-muted fw-semibold">Score</span>
+                            </div>
+
+                            <div class="mx-4 text-center">
+                                <h1 class="display-4 fw-bold text-dark">
+                                    {{ result.score }}/{{ total_questions }}
+                                </h1>
+                                <span class="text-muted fw-semibold">Correct</span>
+                            </div>
+
+                            <div class="ms-4 text-center">
+                                <h1 class="display-4 fw-bold text-warning">
+                                    +{{ total_points_earned }}
+                                </h1>
+                                <span class="text-muted fw-semibold">Points</span>
+                            </div>
+
+                        </div>
+
+                        <p class="text-secondary mt-3">
+                            Keep practicing to boost your skills even more!
+                        </p>
+                    </div>
+
+                    <!-- POINTS BREAKDOWN -->
+                    <h4 class="fw-bolder mb-3 text-secondary border-bottom pb-2">
+                        Points Breakdown
+                    </h4>
+
+                    <div class="row text-center">
+
+                        <div class="col-4 p-2">
+                            <div class="stat-box">
+                                <h5 class="fw-bold mb-1">{{ base_points }}</h5>
+                                <small class="text-muted">Base Points</small>
+                            </div>
+                        </div>
+
+                        <div class="col-4 p-2">
+                            <div class="stat-box">
+                                <h5 class="fw-bold mb-1 text-success">{{ time_bonus }}</h5>
+                                <small class="text-muted">Time Bonus</small>
+                            </div>
+                        </div>
+
+                        <div class="col-4 p-2">
+                            <div class="stat-box">
+                                <h5 class="fw-bold mb-1 text-danger">{{ accuracy_bonus }}</h5>
+                                <small class="text-muted">Accuracy Bonus</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- QUIZ STATS -->
+                    <h4 class="fw-bolder mt-5 mb-3 text-secondary border-bottom pb-2">
+                        Quiz Statistics
+                    </h4>
+
+                    <div class="row text-center g-3 mb-5">
+
+                        <div class="col-sm-3">
+                            <div class="stat-box text-success">
+                                <h4 class="fw-bold mb-1">{{ correct_count }}</h4>
+                                <small>Correct</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="stat-box text-danger">
+                                <h4 class="fw-bold mb-1">{{ incorrect_count }}</h4>
+                                <small>Incorrect</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="stat-box text-info">
+                                <h4 class="fw-bold mb-1">
+                                    {{ time_taken_minutes }}:{{ time_taken_seconds|stringformat:"02d" }}
+                                </h4>
+                                <small>Time Taken</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="stat-box text-primary">
+                                <h4 class="fw-bold mb-1">{{ speed }}</h4>
+                                <small>Answers/Minute</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="d-flex justify-content-center gap-3">
+
+                        <a href="{% url 'start_quiz' result.quiz.id %}" 
+                           class="btn btn-warning btn-lg">
+                            Retake Quiz
+                        </a>
+
+                        <a href="{% url 'progress_dashboard' %}" 
+                           class="btn btn-success btn-lg">
+                            Try Another Quiz
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

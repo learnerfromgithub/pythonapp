@@ -1,0 +1,157 @@
+{% extends "homebase.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* ===== HERO SECTION ===== */
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .text-gradient {
+        background: linear-gradient(90deg, #4f46e5, #06b6d4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtext {
+        font-size: 1.2rem;
+        color: #6c757d;
+        margin-bottom: 25px;
+        max-width: 600px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-custom {
+        padding: 12px 28px;
+        font-size: 1.1rem;
+        border-radius: 12px;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-3px);
+        transition: 0.3s ease;
+    }
+
+    /* ===== FEATURE CARD ===== */
+    .feature-card {
+        border-radius: 18px;
+        background: #ffffff;
+        padding: 28px;
+        min-height: 200px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: 0.3s ease;
+        border: 1px solid #f1f1f1;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #6366f1, #3b82f6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 27px;
+        color: white;
+        margin-bottom: 15px;
+    }
+</style>
+
+<header class="py-5">
+    <div class="container px-5 pb-5">
+        <div class="row justify-content-center text-center">
+
+            <!-- ONLY TEXT (NO IMAGE) -->
+            <div class="col-xxl-8 col-lg-10">
+
+                <h1 class="hero-title mb-4">
+                    <span class="text-gradient">Boost Skills  with  Quizzes</span>  
+                    
+                </h1>
+
+                <p class="hero-subtext mx-auto">
+                    Challenge yourself with topic-wise quizzes, track your improvement,
+                    earn achievements, and dominate your learning journey.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <a href="#" class="btn btn-primary btn-custom shadow-sm">Start Learning</a>
+                    <a href="#" class="btn btn-success btn-custom shadow-sm">Class Practice</a>
+                    <a href="{% url 'progress_dashboard' %}" class="btn btn-outline-dark btn-custom shadow-sm">View Progress</a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</header>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section class="pb-5">
+    <div class="container px-5">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Our Platform?</h2>
+            <p class="text-muted">Prepare, practice, track & grow — all in one place.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+
+            <!-- Feature 1 -->
+            <div class="col-md-6 col-lg-6">
+                <div class="feature-card text-center">
+                    <div class="icon-box">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h5 class="fw-bold">Progress Tracking</h5>
+                    <p class="text-muted">Monitor analytics, accuracy rates, and your entire learning journey.</p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="col-md-6 col-lg-6">
+                <div class="feature-card text-center">
+                    <div class="icon-box">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Earn Achievements</h5>
+                    <p class="text-muted">Collect badges and rewards as you master new topics.</p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="col-md-6 col-lg-6">
+                <div class="feature-card text-center">
+                    <div class="icon-box">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Multiple Modes</h5>
+                    <p class="text-muted">Play in study mode, timed challenges, or speed practice.</p>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="col-md-6 col-lg-6">
+                <div class="feature-card text-center">
+                    <div class="icon-box">
+                        <i class="bi bi-journal-code"></i>
+                    </div>
+                    <h5 class="fw-bold">Expert Content</h5>
+                    <p class="text-muted">Curated quizzes covering Python, JavaScript, MCP, and more.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

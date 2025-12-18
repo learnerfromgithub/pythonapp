@@ -1,0 +1,193 @@
+{% extends "quizbase.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .quiz-cards {
+        display: flex;
+        flex-wrap: wrap;
+        /* Gap controls the space between cards */
+        gap: 20px; 
+        justify-content: flex-start;
+    }
+
+    .quiz-card-new {
+        /* Formula: (100% / 3 cards) minus the gap space */
+        width: calc(33.33% - 14px); 
+        /* Minimum width to prevent cards from looking too squeezed on smaller screens */
+        min-width: 300px; 
+        padding: 28px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        position: relative;
+        box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+        transition: all 0.35s ease;
+        overflow: hidden;
+        /* Ensures padding doesn't increase the width */
+        box-sizing: border-box; 
+    }
+
+    /* Responsive fix: If screen is small (Tablet), show 2 cards */
+    @media (max-width: 1100px) {
+        .quiz-card-new {
+            width: calc(50% - 10px);
+        }
+    }
+
+    /* Responsive fix: If screen is very small (Mobile), show 1 card */
+    @media (max-width: 768px) {
+        .quiz-card-new {
+            width: 100%;
+        }
+    }
+
+    /* ... Keep all your other CSS (quiz-cat, quiz-title, buttons, etc.) exactly the same ... */
+    .quiz-card-new::before {
+        content: "";
+        position: absolute;
+        top: -40%;
+        left: -40%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at top left, rgba(26,115,232,0.15), transparent 60%);
+        opacity: 0;
+        transition: 0.4s ease;
+    }
+
+    .quiz-card-new:hover::before {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    .quiz-card-new:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 18px 45px rgba(0,0,0,0.20);
+    }
+
+    .quiz-cat {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 25px;
+        font-size: 13px;
+        font-weight: 600;
+        background: linear-gradient(90deg, #e8f1ff, #dce9ff);
+        color: #1a73e8;
+        box-shadow: 0 3px 8px rgba(26,115,232,0.15);
+    }
+
+    .quiz-title {
+        margin-top: 20px;
+        font-size: 17px;
+        font-weight: 400;
+        color: #0f1c2e;
+        letter-spacing: -0.5px;
+    }
+
+    .quiz-desc {
+        margin: 12px 0 20px;
+        font-size: 15px;
+        color: #4a5568;
+    }
+
+    .details {
+        font-size: 15px;
+        color: #334155;
+        display: flex;
+        justify-content: space-between;
+        background: linear-gradient(90deg, #f3f7ff, #eef3ff);
+        padding: 12px 16px;
+        border-radius: 14px;
+        margin-bottom: 18px;
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.07);
+    }
+
+    .quiz-btn-primary {
+        width: 100%;
+        padding: 12px;
+        border-radius: 14px;
+        display: block;
+        text-align: center;
+        background: linear-gradient(135deg, #1a73e8, #4a8df7);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(26,115,232,0.25);
+        transition: all 0.25s ease;
+        transform: translateY(0);
+    }
+
+    .quiz-btn-primary:hover {
+        background: linear-gradient(135deg, #1664cc, #3d7adf);
+        box-shadow: 0 6px 18px rgba(26,115,232,0.35);
+        transform: translateY(-3px);
+    }
+</style>
+
+
+<div class="main-panel">
+    <div class="content-wrapper">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold">Your Quizzes</h3>
+            <a href="{% url 'quiz_create' %}" class="btn btn-primary">
+                <i class="typcn typcn-plus-outline"></i> Create New Quiz
+            </a>
+        </div>
+
+        <div class="quiz-cards">
+
+            {% for quiz in quizzes %}
+            <div class="quiz-card-new">
+
+          
+
+                <!-- Category Badge (Dynamic) -->
+                {% if quiz.category %}
+                    <div class="quiz-cat">{{ quiz.category }}</div>
+                {% else %}
+                    <div class="quiz-cat" style="background:#fff3cd;color:#b8860b;">No Category</div>
+                {% endif %}
+
+
+                {% if quiz.difficulty %}
+    <div class="quiz-cat" style="background:#ffe6e6; color:#d9534f; margin-top:6px;">
+         {{ quiz.difficulty }}
+    </div>
+{% else %}
+    <div class="quiz-cat" style="background:#f5f5f5; color:#888; margin-top:6px;">
+        Difficulty: Not Set
+    </div>
+{% endif %}
+
+
+                <h2 class="quiz-title">{{ quiz.title }}</h2>
+
+                <p class="quiz-desc">
+                    This quiz contains {{ quiz.questions.count }} questions.  
+                </p>
+
+                <div class="details">
+                    <span>⏳ {{ quiz.time_limit_minutes }} mins</span>
+                    <span>❓ {{ quiz.questions.count }} Questions</span>
+                </div>
+
+                <a href="{% url 'add_question' quiz.id %}" class="quiz-btn-primary">
+                    ➕ Add Questions
+                </a>
+
+             
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

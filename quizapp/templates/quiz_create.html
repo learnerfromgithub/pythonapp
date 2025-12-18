@@ -1,0 +1,221 @@
+{% extends "quizbase.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Global Google Forms Styling */
+    .google-card {
+        border-radius: 8px;
+        border: 1px solid #dfe1e5;
+        background: #fff;
+    }
+    .google-input {
+        border: none;
+        border-bottom: 1px solid #ddd;
+        border-radius: 0;
+        padding: 8px 0;
+        background: transparent !important;
+        width: 100%;
+    }
+    .google-input:focus {
+        border-bottom: 2px solid #4B49AC;
+        box-shadow: none;
+        outline: none;
+    }
+    .question-display-title {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #202124;
+        margin-bottom: 12px;
+    }
+    .question-field-input {
+        font-size: 1.2rem;
+        background-color: #f8f9fa !important;
+        border-bottom: 2px solid #ccc;
+    }
+    .option-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+    }
+    .indicator-icon {
+        font-size: 1.2rem;
+        margin-right: 15px;
+        color: #70757a;
+    }
+    .indicator-correct {
+        color: #4B49AC !important;
+    }
+    .add-option-link {
+        color: #70757a;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin-left: 10px;
+    }
+    .add-option-link:hover { color: #4B49AC; text-decoration: underline; }
+    
+    .remove-opt {
+        border: none; background: none; color: #ccc;
+        font-size: 1.5rem; cursor: pointer;
+    }
+    .remove-opt:hover { color: #dc3545; }
+
+    /* Custom labels for selects */
+    .field-label {
+        font-size: 0.85rem;
+        color: #70757a;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="main-panel">
+    <div class="content-wrapper">
+        
+        {% if current_quiz %}
+            <div class="card google-card mb-4 shadow-sm border-0" style="border-left: 8px solid #4B49AC !important;">
+                <div class="card-body py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-1">{{ current_quiz.title }}</h2>
+                        <span class="badge badge-info">{{ current_quiz.get_category_display }}</span>
+                        <span class="badge badge-outline-primary ms-2">{{ current_quiz.get_difficulty_display }}</span>
+                    </div>
+                    <div class="text-muted small text-end">
+                        <i class="mdi mdi-clock-outline"></i> {{ current_quiz.time_limit_minutes }} mins
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if existing_questions %}
+            <h4 class="mb-3 text-muted" style="font-size: 0.9rem; letter-spacing: 1px;">SAVED QUESTIONS</h4>
+            {% for q in existing_questions %}
+            <div class="card google-card mb-3 shadow-sm" style="border-left: 5px solid #1e8e3e;">
+                <div class="card-body py-4">
+                    <div class="question-display-title">
+                        {{ forloop.counter }}. {{ q.text }}
+                    </div>
+                    <div class="options-list mt-3">
+                        {% for ans in q.answers.all %}
+                        <div class="option-row">
+                            {% if ans.is_correct %}
+                                <i class="mdi mdi-check-circle indicator-icon indicator-correct"></i>
+                            {% else %}
+                                <i class="mdi mdi-circle-outline indicator-icon"></i>
+                            {% endif %}
+                            <span style="border-bottom: 1px solid #eee; width: 80%; padding-bottom: 4px;">
+                                {{ ans.text }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="text-center my-4">
+                <hr style="width: 50%; display: inline-block; border-top: 2px dashed #ccc;">
+            </div>
+        {% endif %}
+
+        <div class="card google-card shadow-sm" style="border-top: 8px solid #4B49AC !important;">
+            <div class="card-body">
+                <form method="POST" id="quiz-form">
+                    {% csrf_token %}
+
+                    {% if not current_quiz %}
+                        <div class="mb-4">
+                            <input type="text" name="title" class="google-input fw-bold" style="font-size: 2rem;" placeholder="Untitled Quiz" required>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-4">
+                                    <label class="field-label">Category</label>
+                                    <select name="category" class="google-input">
+                                        {% for code, name in category_choices %}
+                                            <option value="{{ code }}">{{ name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="field-label">Difficulty Level</label>
+                                    <select name="difficulty" class="google-input">
+                                        {% for code, name in difficulty_choices %}
+                                            <option value="{{ code }}">{{ name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="field-label">Time Limit (Mins)</label>
+                                    <input type="number" name="time_limit" class="google-input" value="30">
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                    {% endif %}
+
+                    <div class="mb-4 mt-4">
+                        <textarea name="question_text" class="form-control google-input question-field-input" rows="1" placeholder="Question" required></textarea>
+                    </div>
+
+                    <div id="options-container">
+                        <div class="option-row option-item">
+                            <input type="radio" name="correct_answer" value="1" class="form-check-input me-3" style="width: 1.2em; height: 1.2em;" required checked>
+                            <input type="text" name="option_text" class="google-input" style="width: 80%;" placeholder="Option 1" required>
+                        </div>
+                    </div>
+
+                    <div class="option-row">
+                        <i class="mdi mdi-circle-outline indicator-icon" style="opacity: 0.5;"></i>
+                        <span class="add-option-link" id="add-option-btn">Add option</span>
+                    </div>
+
+                    <div class="text-end mt-5 pt-3" style="border-top: 1px solid #eee;">
+                        <button type="submit" name="action" value="add_another" class="btn btn-outline-primary px-4">
+                            <i class="mdi mdi-plus"></i> Save & Add Next
+                        </button>
+                        <button type="submit" name="action" value="finish" class="btn btn-primary px-4 ms-2" style="background-color: #4B49AC;">
+                            <i class="mdi mdi-check"></i> Finish Quiz
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('add-option-btn').addEventListener('click', function() {
+        const container = document.getElementById('options-container');
+        const nextIdx = container.getElementsByClassName('option-item').length + 1;
+        
+        const div = document.createElement('div');
+        div.className = 'option-row option-item';
+        div.innerHTML = `
+            <input type="radio" name="correct_answer" value="${nextIdx}" class="form-check-input me-3" style="width: 1.2em; height: 1.2em;" required>
+            <input type="text" name="option_text" class="google-input" style="width: 80%;" placeholder="Option ${nextIdx}" required>
+            <button type="button" class="remove-opt ms-2">&times;</button>
+        `;
+        container.appendChild(div);
+
+        div.querySelector('.remove-opt').addEventListener('click', function() {
+            div.remove();
+            reIndexOptions();
+        });
+    });
+
+    function reIndexOptions() {
+        const items = document.querySelectorAll('.option-item');
+        items.forEach((item, index) => {
+            const radio = item.querySelector('input[type="radio"]');
+            const textInput = item.querySelector('input[type="text"]');
+            radio.value = index + 1;
+            textInput.placeholder = "Option " + (index + 1);
+        });
+    }
+
+    {% if existing_questions %}
+        window.scrollTo(0, document.body.scrollHeight);
+    {% endif %}
+</script>
+{% endblock content %}
