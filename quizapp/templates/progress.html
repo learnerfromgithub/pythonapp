@@ -4,10 +4,19 @@
 {% block navbar %}
 <style>
 .navbar-nav .nav-link.active {
-    color: #4f46e5 !important;  /* Active link color */
+    color: #4f46e5 !important;
     font-weight: 700;
-    border-bottom: 2px solid #4f46e5; /* Optional underline */
+    border-bottom: 2px solid #4f46e5;
 }
+.quiz-path-card {
+    padding:24px; border-radius:12px; background:#fff;
+    border:1px solid #e5e7eb; box-shadow:0 4px 6px rgba(0,0,0,0.1);
+}
+.quiz-path-card:hover { transform:translateY(-3px); transition:0.2s; }
+.difficulty-badge-new {
+    background:#d1fae5; color:#059669; padding:2px 10px; border-radius:4px; font-size:12px;
+}
+.rounded-4 { border-radius: 1rem !important; }
 </style>
 
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
@@ -15,27 +24,15 @@
         <a class="navbar-brand" href="{% url 'home_dashboard' %}">
             <span class="fw-bolder text-primary">Start Bootstrap</span>
         </a>
-
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
             <span class="navbar-toggler-icon"></span>
         </button>
-
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0 small fw-bolder">
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'home_dashboard' %}active{% endif %}" 
-                       href="{% url 'home_dashboard' %}">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'progress_dashboard' %}active{% endif %}" 
-                       href="{% url 'progress_dashboard' %}">Progress</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">About</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Contact</a>
-                </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'home_dashboard' %}">Home</a></li>
+                {% comment %} <li class="nav-item"><a class="nav-link" href="{% url 'learning_analytics' %}">Learning Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'achievement_gallery' %}">Gallery</a></li> {% endcomment %}
+                <li class="nav-item"><a class="nav-link active" href="{% url 'progress_dashboard' %}">Progress</a></li>
             </ul>
         </div>
     </div>
@@ -44,244 +41,672 @@
 
 {% block content %}
 
-<!-- ===== HERO SECTION ===== -->
-<header class="py-5">
-    <div class="container px-5 pb-5">
-        <div class="row justify-content-center text-center">
-            <div class="col-xxl-8 col-lg-10">
 
-                <div class="badge bg-gradient-primary-to-secondary text-white mb-4" 
-                     style="border-radius: 50px; padding: 0.6rem 1.5rem; display: inline-block; font-size: 0.95rem;">
-                    Design &middot; Development &middot; Marketing
-                </div>
+  
+   <section id="learning-analytics" class="section py-5">
+  <div class="container">
 
-                <h1 class="hero-title mb-4">
-                    <span class="text-gradient">Boost Skills with Quizzes</span>
-                </h1>
-                <p class="hero-subtext mx-auto">
-                    Challenge yourself with topic-wise quizzes, track your improvement,
-                    earn achievements, and dominate your learning journey.
-                </p>
+    <!-- Header -->
+    <div class="mb-4">
+      <h2 class="fw-bold">Learning Analytics</h2>
+      <p class="text-muted">Comprehensive insights into your learning journey</p>
+    </div>
 
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="analyticsTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">Overview</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="performance-tab" data-bs-toggle="tab" data-bs-target="#performance" type="button" role="tab">Performance</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="behavior-tab" data-bs-toggle="tab" data-bs-target="#behavior" type="button" role="tab">Behavior</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="predictions-tab" data-bs-toggle="tab" data-bs-target="#predictions" type="button" role="tab">Predictions</button>
+      </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="analyticsTabContent">
+
+      <!-- Overview Tab -->
+      <div class="tab-pane fade show active" id="overview" role="tabpanel">
+        <div class="row g-4">
+
+          
+
+          <!-- Metrics Cards -->
+          <div class="col-md-3">
+            <div class="card text-center p-3 shadow-sm">
+              <h3 class="mb-1">{{ accuracy }}%</h3>
+              <small class="text-muted">Overall Accuracy</small>
+              <span class="text-success d-block mt-1">+0% improvement</span>
             </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center p-3 shadow-sm">
+              <h3 class="mb-1">{{ velocity }}</h3>
+              <small class="text-muted">Learning Velocity</small>
+              <span class="text-muted d-block mt-1">Total Quizzes Done</span>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center p-3 shadow-sm">
+              <h3 class="mb-1">{{ efficiency|floatformat:0 }}/100</h3>
+              <small class="text-muted">Efficiency Score</small>
+              <span class="text-muted d-block mt-1">Learning effectiveness</span>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center p-3 shadow-sm">
+              <h3 class="mb-1">{{ confidence|floatformat:0 }}/100</h3>
+              <small class="text-muted">Confidence Score</small>
+              <span class="text-muted d-block mt-1">Knowledge confidence</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Performance by Topic -->
+        <div class="mt-5">
+          <h5>Performance by Topic</h5>
+          <div class="card p-3 shadow-sm">
+            {% if topic_performance %}
+              {% for topic in topic_performance %}
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="small fw-bold">{{ topic.quiz__category__name }}</span>
+                  <span class="small text-muted">{{ topic.avg_pc|floatformat:1 }}%</span>
+                </div>
+                <div class="progress" style="height: 6px; border-radius: 10px;">
+                  <div class="progress-bar bg-primary" style="width: {{ topic.avg_pc }}%"></div>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted text-center py-3">No topic data available.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="mt-4">
+          <h5>Recent Activity</h5>
+          <div class="card p-3 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover border-top">
+                <thead>
+                  <tr class="text-muted">
+                    <th>Quiz Title</th>
+                    <th>Category</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if recent_activity %}
+                    {% for act in recent_activity %}
+                    <tr>
+                      <td class="fw-bold">{{ act.quiz.title }}</td>
+                      <td><span class="badge badge-light border">{{ act.quiz.category.name }}</span></td>
+                      <td>{{ act.score }}</td>
+                      <td class="text-primary fw-bold">{{ act.percentage }}%</td>
+                      <td class="text-muted small">{{ act.attempted_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="5" class="text-center py-4">No recent attempts.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Performance Tab -->
+<div class="tab-pane fade" id="performance" role="tabpanel">
+
+  <!-- Topic Breakdown -->
+  <h5 class="mt-3">Performance by Topic</h5>
+  <div class="card p-3 shadow-sm">
+    {% if topic_performance %}
+      {% for topic in topic_performance %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-bold">{{ topic.quiz__category__name }}</span>
+          <span class="small text-muted">{{ topic.avg_pc|floatformat:1 }}%</span>
+        </div>
+        <div class="progress" style="height: 6px; border-radius: 10px;">
+          <div class="progress-bar bg-primary" style="width: {{ topic.avg_pc }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted text-center py-3">No performance data yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Quiz Breakdown -->
+  <h5 class="mt-5">Quiz-wise Details</h5>
+  <div class="card p-3 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover border-top">
+        <thead>
+          <tr class="text-muted">
+            <th>Quiz Title</th>
+            <th>Category</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if recent_activity %}
+            {% for act in recent_activity %}
+            <tr>
+              <td class="fw-bold">{{ act.quiz.title }}</td>
+              <td><span class="badge badge-light border">{{ act.quiz.category.name }}</span></td>
+              <td>{{ act.score }}</td>
+              <td class="text-primary fw-bold">{{ act.percentage }}%</td>
+              <td class="text-muted small">{{ act.attempted_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="5" class="text-center py-4">No quiz records found.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+      <!-- Behavior Tab -->
+      <!-- Behavior Tab -->
+<div class="tab-pane fade" id="behavior" role="tabpanel">
+
+  <!-- Study Behavior -->
+  <h5 class="mt-3">Study Behavior & Patterns</h5>
+  <div class="card p-3 shadow-sm">
+
+    <div class="table-responsive">
+      <table class="table table-hover border-top">
+        <thead>
+          <tr class="text-muted">
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td class="fw-bold">Peak Performance Hours</td>
+            <td class="fw-bold text-dark">{{ peak_hour }}</td>
+            <td class="text-muted small">You achieve your highest scores around this time.</td>
+          </tr>
+
+          <tr>
+            <td class="fw-bold">Attention Span</td>
+            <td class="fw-bold text-dark">{{ attention_span }} mins</td>
+            <td class="text-muted small">Average focus time before performance drops.</td>
+          </tr>
+
+          <tr>
+            <td class="fw-bold">Preferred Quiz Length</td>
+            <td class="fw-bold text-dark">{{ preferred_length }} questions</td>
+            <td class="text-muted small">Ideal number of questions you remain comfortable with.</td>
+          </tr>
+
+          <tr>
+            <td class="fw-bold">Motivation Level</td>
+            <td class="fw-bold {{ motivation_color }}">{{ motivation }}</td>
+            <td class="text-muted small">Estimates your engagement & willingness.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+
+      <!-- Predictions Tab -->
+      <!-- Predictions Tab -->
+<div class="tab-pane fade" id="predictions" role="tabpanel">
+
+  <!-- Predictions -->
+  <h5 class="mt-3">Performance Prediction</h5>
+  <div class="card p-3 shadow-sm">
+
+    <div class="table-responsive">
+      <table class="table table-hover border-top">
+        <thead>
+          <tr class="text-muted">
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td class="fw-bold">Success Probability</td>
+            <td class="fw-bold text-success">{{ success_probability }}%</td>
+            <td class="text-muted small">
+              Likelihood of scoring above your average benchmark.
+            </td>
+          </tr>
+
+          <tr>
+            <td class="fw-bold">Learning Potential</td>
+            <td class="fw-bold text-primary">{{ learning_potential }}%</td>
+            <td class="text-muted small">
+              Estimated growth & knowledge expansion possible.
+            </td>
+          </tr>
+
+          <tr>
+            <td class="fw-bold">Risk of Dropout</td>
+            <td class="fw-bold text-danger">{{ dropout_risk }}%</td>
+            <td class="text-muted small">
+              Indicates probability of losing engagement over time.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Recommendation Section -->
+  <div class="mt-4 p-4 rounded shadow-sm bg-light text-center">
+    <h4 class="fw-bold">{{ recommended_quiz }}</h4>
+    <p class="text-muted small">
+      Based on your learning gaps and performance patterns
+    </p>
+  </div>
+
+</div>
+
+
+    </div>
+  </div>
+</section>
+
+
+
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="fw-bolder mb-0"><i class="bi bi-book me-2" style="color:#4f46e5;"></i> Learning Paths</h2>
+    </div>
+
+    <div class="d-flex align-items-center mb-5">
+        <div class="dropdown me-3">
+            <button type="button" class="filter-btn ach-filter {% if selected_category == 'all' %}active{% endif %}" data-category="all" data-rarity="{{ selected_rarity }}">
+    All Categories
+</button>
+
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?{% if selected_difficulty %}difficulty={{ selected_difficulty.id }}{% endif %}">All Categories</a></li>
+                {% for cat in categories %}
+                <li><a class="dropdown-item" href="?category={{ cat.id }}{% if selected_difficulty %}&difficulty={{ selected_difficulty.id }}{% endif %}">{{ cat.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="dropdown me-3">
+            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                {% if selected_difficulty %}{{ selected_difficulty.level }}{% else %}All Difficulties{% endif %}
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?{% if selected_category %}category={{ selected_category.id }}{% endif %}">All Difficulties</a></li>
+                {% for diff in difficulties %}
+                <li><a class="dropdown-item" href="?difficulty={{ diff.id }}{% if selected_category %}&category={{ selected_category.id }}{% endif %}">{{ diff.level }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="form-check ms-3">
+            <input class="form-check-input" type="checkbox" id="unlockedCheck" {% if only_unlocked %}checked{% endif %} onchange="toggleUnlocked(this)">
+            <label class="form-check-label text-muted small" for="unlockedCheck">Only unlocked</label>
         </div>
     </div>
-</header>
 
-<!-- ===== QUIZ CARDS ===== -->
-<div class="container py-5">
-
-    <div class="d-flex align-items-center mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#4f46e5" class="bi bi-book me-2" viewBox="0 0 16 16">
-            <path d="M1 2.828v9.923c.918-.35 2.107-.692 3.287-.81 1.094-.125 2.14.075 3.1.531V2.828a2.5 2.5 0 0 0-3.218-.328c-.461-.17-.962-.279-1.5-.37-.487-.09-.99-.178-1.5-.26V1z"/>
-            <path d="M15 11.923v-9.923A2.5 2.5 0 0 0 12.782 1a.5.5 0 0 0-.256.083 2.5 2.5 0 0 0-3.1 1.765l-.369.31v10.456c.94-.485 2.148-.795 3.328-.893 1.157-.099 2.217.152 3.2.663z"/>
-        </svg>
-        <h2 class="fw-bolder mb-0">Learning Paths</h2>
-    </div>
-    <p class="text-muted mb-4">Structured learning journeys to master new skills</p>
-
-
-
-<div class="d-flex align-items-center mb-5">
-    
-    <div class="dropdown me-3">
-        <!-- Category Dropdown -->
-<button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-    {{ selected_category|default:"All Categories" }}
-</button>
-
-<ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="?category=">All Categories</a></li>
-    <li><hr class="dropdown-divider"></li>
-    {% for category_key, category_display in categories %}
-        <li>
-            <a class="dropdown-item {% if category_key == selected_category %}active{% endif %}" 
-               href="?category={{ category_key }}{% if selected_difficulty %}&difficulty={{ selected_difficulty }}{% endif %}">
-                {{ category_display }}
-            </a>
-        </li>
-    {% endfor %}
-</ul>
-
-<!-- Difficulty Dropdown -->
-<button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-    {{ selected_difficulty|default:"All Difficulties" }}
-</button>
-
-<ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="?difficulty=">All Difficulties</a></li>
-    <li><hr class="dropdown-divider"></li>
-    {% for diff_key, diff_display in difficulties %}
-        <li>
-            <a class="dropdown-item {% if diff_key == selected_difficulty %}active{% endif %}" 
-               href="?difficulty={{ diff_key }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
-                {{ diff_display }}
-            </a>
-        </li>
-    {% endfor %}
-</ul>
-
-    </div>
-    
-    <div class="form-check">
-        <input class="form-check-input" type="checkbox" value="" id="unlockedCheck">
-        <label class="form-check-label text-muted" for="unlockedCheck">
-            Only unlocked
-        </label>
-    </div>
-</div>
-    
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         {% for quiz in quizzes %}
         <div class="col">
             <div class="quiz-path-card h-100">
-                
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="path-icon-container">
-                        {% if quiz.category == 'PYTHON' %}
-                            
-                        {% elif quiz.category == 'JAVA' %}
-                            
-                        {% elif quiz.category == 'SQL' %}
-                            
-                        {% else %}
-                            
-                        {% endif %}
-                    </div>
-                    <span class="difficulty-badge-new">{{ quiz.get_difficulty_display|lower }}</span>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="badge text-dark bg-light">{{ quiz.category.name }}</span>
+                    <span class="difficulty-badge-new">{{ quiz.difficulty.level }}</span>
                 </div>
-
-                <h4 class="path-title">{{ quiz.title }}</h4>
-                <p class="path-description mb-4">
-                    {{ quiz.description|default:"Master the core concepts and fundamental skills in this topic."|truncatechars:80 }}
-                </p>
-
-                <div class="progress-info mb-4">
-                    <span class="text-muted small fw-bold">Progress</span>
-                    <span class="text-dark small fw-bold">0%</span>
-                    <div class="progress mt-1" role="progressbar" style="height: 5px;">
-                        <div class="progress-bar bg-primary" style="width: 0%"></div>
-                    </div>
+                <h4 class="fw-bold">{{ quiz.title }}</h4>
+                <p class="text-muted mb-4">{{ quiz.description|truncatechars:80 }}</p>
+                <div class="mb-4 small">
+                    <strong>{{ quiz.questions.count }}</strong> Questions • <strong>{{ quiz.time_limit_minutes }}m</strong>
                 </div>
-
-                <div class="stats-row mb-4">
-                    <span class="stat-item"><i class="bi bi-journal-text me-1"></i> {{ quiz.questions.count }} Questions</span>
-                    <span class="stat-item"><i class="bi bi-clock me-1"></i> {{ quiz.time_limit_minutes }}m</span>
-                </div>
-
-                <div class="rewards-row d-flex justify-content-between align-items-center mt-3">
-                    <div class="rewards-left">
-                        <span class="text-warning fw-bold small">+{{ forloop.counter }}00 pts</span>
-                        <span class="text-info fw-bold small ms-3">🏅 Badge</span>
-                    </div>
-                    <a href="{% url 'start_quiz' quiz.id %}" class="btn btn-primary start-path-btn">
-                        ▶ Start Quiz
-                    </a>
-                </div>
-
+                <a href="{% url 'start_quiz' quiz.id %}" class="btn btn-primary w-100">▶ Start Quiz</a>
             </div>
         </div>
         {% empty %}
-        <p class="text-center text-muted">No quizzes are currently available in the learning paths.</p>
+        <p class="text-center text-muted">No quizzes found.</p>
         {% endfor %}
     </div>
 </div>
 
+
+
 <style>
-/* Resetting the old styles for clean look */
-.quiz-cards { display: block; } /* Override flex/gap from old style */
+    :root {
+        --bg-glass: rgba(255, 255, 255, 0.8);
+        --accent-blue: #007bff;
+        --lock-bg: rgba(255, 255, 255, 1);
+        --streak-orange: #ff6b1a;
+    }
 
-/* Styles to match the image */
-.quiz-path-card {
-    padding: 24px;
-    border-radius: 12px;
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
+    .gallery-container { padding: 40px 20px; background-color: #f8f9fa; min-height: 100vh; }
 
-.quiz-path-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-}
+    /* Top Progress Card */
+    .stats-header {
+        background: white; border-radius: 24px; padding: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05); text-align: center;
+        max-width: 650px; margin: 0 auto 40px;
+    }
 
-.path-icon-container {
-    font-size: 32px; /* Bigger icon */
-}
+    /* Filter Bar Styling */
+    .filter-section {
+        background: white; border-radius: 20px; padding: 12px;
+        display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+        margin-bottom: 40px; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+    }
+    .filter-btn {
+        border-radius: 30px; padding: 8px 20px; font-size: 14px; font-weight: 500;
+        border: 1px solid #f0f0f0; background: white; transition: 0.3s;
+        text-decoration: none; color: #666;
+    }
+    .filter-btn.active { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
 
-.difficulty-badge-new {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: capitalize;
-    /* Use a fixed style for now to match 'beginner' green badge */
-    background-color: #d1fae5; /* light green */
-    color: #059669; /* dark green */
-}
+    /* Achievement Grid */
+    .achievement-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px; max-width: 1200px; margin: 0 auto;
+    }
 
-.path-title {
-    font-size: 1.25rem; /* 20px */
-    font-weight: 700;
-    color: #1f2937;
-    margin-bottom: 0.5rem;
-}
+    /* Achievement Card */
+    .ach-card {
+        background: white; border-radius: 24px; padding: 30px 20px;
+        text-align: center; border: 1px solid #eee;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        position: relative; overflow: hidden;
+    }
+    .ach-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+    
+    /* Icon and Lock Styling */
+    .ach-icon-wrapper {
+        width: 110px; height: 110px; margin: 0 auto 20px;
+        display: flex; align-items: center; justify-content: center;
+        position: relative;
+    }
 
-.path-description {
-    font-size: 0.875rem; /* 14px */
-    color: #6b7280;
-    min-height: 40px; /* To keep card height consistent if description is short */
-}
+    .ach-icon-wrapper img {
+        width: 100%; height: 100%; object-fit: contain; transition: 0.3s;
+    }
 
-/* Progress styles to match the image */
-.progress-info {
-    border-top: 1px solid #f3f4f6;
-    padding-top: 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap; /* To handle the progress bar correctly */
-}
+    .center-lock {
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--lock-bg);
+        width: 45px; height: 45px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        z-index: 5; font-size: 20px;
+    }
 
-.progress {
-    width: 100%;
-    margin-top: 5px;
-    background-color: #e5e7eb;
-}
+    /* Gray out icons for locked achievements */
+    .is-locked .ach-icon-wrapper img, 
+    .is-locked .emoji-icon {
+        filter: grayscale(1) opacity(0.3);
+    }
+    .is-locked { background-color: #fafafa; border-color: #f0f0f0; }
 
-/* Stats Row */
-.stats-row {
-    display: flex;
-    gap: 20px;
-    margin-bottom: 10px;
-    font-size: 0.875rem; /* 14px */
-    color: #4b5563;
-}
+    /* Rarity Tags */
+    .rarity-pill {
+        display: inline-block; padding: 4px 12px; border-radius: 20px;
+        font-size: 10px; font-weight: 800; text-transform: uppercase;
+        margin-bottom: 8px; letter-spacing: 0.5px;
+    }
+    .rarity-common { background: #e9ecef; color: #495057; }
+    .rarity-rare { background: #cfe2ff; color: #084298; }
+    .rarity-epic { background: #f3e5f5; color: #7b1fa2; }
+    .rarity-legendary { background: #fff3cd; color: #856404; }
 
-/* Button */
-.start-path-btn {
-    padding: 8px 16px;
-    font-size: 0.875rem; /* 14px */
-    font-weight: 600;
-    border-radius: 8px;
-    background-color: #1b167aff; /* Primary purple color */
-    border-color: #18127aff;
-    transition: background-color 0.2s;
-}
+    .ach-title { font-size: 1.15rem; font-weight: 700; color: #212529; }
+    .points-badge { color: var(--accent-blue); font-weight: 700; font-size: 14px; margin-bottom: 15px; display: block;}
 
-.start-path-btn:hover {
-    background-color: #4338ca;
-    border-color: #4338ca;
-}
-
-/* Adjustments for the whole section to look clean */
-.container {
-    max-width: 1200px;
-}
+    /* Progress Styling */
+    .progress { background-color: #eee; border-radius: 20px; overflow: hidden; }
+    .progress-bar-gradient {
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        transition: width 0.8s ease;
+    }
 </style>
 
+<div class="gallery-container">
+    <div class="container">
+        <div class="stats-header">
+            <h2 class="fw-bold mb-3">Achievement Gallery</h2>
+            <p class="text-muted">Master quizzes to unlock exclusive badges and streaks</p>
+            <div class="display-5 fw-bold text-dark mb-2">{{ unlocked_count }}/{{ total_count }}</div>
+            <div class="progress mx-auto mb-2" style="height: 12px; max-width: 300px;">
+                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ overall_percentage }}%"></div>
+            </div>
+            <span class="badge bg-light text-dark border">{{ overall_percentage }}% Total Completion</span>
+        </div>
+
+      <div class="filter-section">
+   <button type="button" class="filter-btn ach-filter {% if selected_category == 'all' %}active{% endif %}" data-category="all" data-rarity="{{ selected_rarity }}">
+    All Categories
+</button>
+
+    
+  {% for cat_val, cat_name in achievement_categories %}
+<button type="button" class="filter-btn ach-filter {% if selected_category == cat_val %}active{% endif %}" 
+    data-category="{{ cat_val }}" data-rarity="{{ selected_rarity }}">
+    {{ cat_name }}
+</button>
+{% endfor %}
+
+
+    <div class="vr mx-2"></div>
+
+   <button type="button" class="filter-btn rarity-filter {% if selected_rarity == 'all' %}active{% endif %}" data-rarity="all" data-category="{{ selected_category }}">
+    All Rarities
+</button>
+
+  {% for rar_val, rar_name in rarities %}
+<button type="button" class="filter-btn rarity-filter {% if selected_rarity == rar_val %}active{% endif %}" 
+    data-rarity="{{ rar_val }}" data-category="{{ selected_category }}">
+    {{ rar_name }}
+</button>
+{% endfor %}
+</div>
+
+        <div class="achievement-grid">
+            {% for ach in achievements %}
+           <div class="ach-card {% if not ach.unlocked %}is-locked{% endif %}"
+     data-category="{{ ach.details.category }}"
+     data-rarity="{{ ach.details.rarity }}">
+
+    <div class="rarity-pill rarity-{{ ach.details.rarity }}">
+        {{ ach.details.get_rarity_display }}
+    </div>
+
+    <div class="ach-icon-wrapper">
+        {% if not ach.unlocked %}
+            <div class="center-lock">🔒</div>
+        {% endif %}
+
+        {% if ach.details.image %}
+            <img src="{{ ach.details.image.url }}" alt="{{ ach.details.title }}">
+        {% else %}
+            <div class="emoji-icon" style="font-size: 50px;">
+                {% if ach.details.category == 'streaks' %}🔥
+                {% elif ach.details.category == 'accuracy' %}🎯
+                {% elif ach.details.category == 'speed' %}⚡
+                {% elif ach.details.category == 'dedication' %}📅
+                {% elif ach.details.category == 'mastery' %}🏆
+                {% elif ach.details.category == 'social' %}🤝
+                {% else %}🏅{% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <h5 class="ach-title mb-1">{{ ach.details.title }}</h5>
+</div>
+
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No achievements found for this filter.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold text-dark"><i class="bi bi-graph-up text-primary me-2"></i> Your Progress</h4>
+        <span class="badge bg-light text-primary border px-3 py-2" style="border-radius: 50px;">
+            <i class="bi bi-star-fill me-1"></i> {{ request.user.points|default:"0" }} Points
+        </span>
+    </div>
+
+    <div class="row g-3 mb-5">
+        <div class="col-md-3">
+            <div class="p-4 text-center border-0 rounded-4" style="background-color: #e8f2ff; color: #007bff;">
+                <i class="bi bi-bullseye h3"></i>
+                <h2 class="fw-bold mb-0">{{ stats.accuracy }}%</h2>
+                <p class="small mb-0 opacity-75">Accuracy</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 text-center border-0 rounded-4" style="background-color: #e8f9f0; color: #28a745;">
+                <i class="bi bi-lightning-charge h3"></i>
+                <h2 class="fw-bold mb-0">{{ stats.streak }}</h2>
+                <p class="small mb-0 opacity-75">Current Streak</p>
+            </div>
+        </div>
+
+        <!-- NEW: Freeze Tokens / Streak Freeze -->
+        <div class="col-md-3">
+            <div class="p-4 text-center border-0 rounded-4" style="background-color: #fff4f0; color: #fd7e14;">
+                <i class="bi bi-snow h3"></i>
+                <h2 class="fw-bold mb-0">{{ freeze_tokens }}</h2>
+                <p class="small mb-0 opacity-75">Freeze Tokens</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="p-4 text-center border-0 rounded-4" style="background-color: #f3f0ff; color: #6f42c1;">
+                <i class="bi bi-calendar-check h3"></i>
+                <h2 class="fw-bold mb-0">{{ stats.quizzes_taken }}</h2>
+                <p class="small mb-0 opacity-75">Quizzes Taken</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 text-center border-0 rounded-4" style="background-color: #fff4e6; color: #fd7e14;">
+                <i class="bi bi-clock h3"></i>
+                <h2 class="fw-bold mb-0">{{ stats.total_time }}m</h2>
+                <p class="small mb-0 opacity-75">Total Time</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rest of template remains exactly the same... -->
+
+
+
+
+
+
+<script>
+function toggleUnlocked(checkbox) {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (checkbox.checked) { urlParams.set('only_unlocked', 'on'); } 
+    else { urlParams.delete('only_unlocked'); }
+    window.location.search = urlParams.toString();
+}
+</script>
+<script>
+const achGrid = document.getElementById("achievement-grid");
+
+function filterAchievements(category, rarity) {
+    // Loop through all cards
+    document.querySelectorAll(".ach-card").forEach(card => {
+        // Get category & rarity from data attributes
+        const cardCategory = card.dataset.category || ""; 
+        const cardRarity = card.dataset.rarity || "";
+
+        let show = true;
+        if (category !== "all" && cardCategory !== category) show = false;
+        if (rarity !== "all" && cardRarity !== rarity) show = false;
+
+        card.style.display = show ? "block" : "none";
+    });
+}
+
+// CATEGORY BUTTONS
+document.querySelectorAll(".ach-filter").forEach(btn => {
+    btn.addEventListener("click", e => {
+        e.preventDefault(); // ✅ prevent any default reload
+        const category = btn.dataset.category || "all";
+        const rarity = document.querySelector(".rarity-filter.active")?.dataset.rarity || "all";
+
+        // Update active class
+        document.querySelectorAll(".ach-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        filterAchievements(category, rarity);
+    });
+});
+
+// RARITY BUTTONS
+document.querySelectorAll(".rarity-filter").forEach(btn => {
+    btn.addEventListener("click", e => {
+        e.preventDefault(); // ✅ prevent any default reload
+        const rarity = btn.dataset.rarity || "all";
+        const category = document.querySelector(".ach-filter.active")?.dataset.category || "all";
+
+        // Update active class
+        document.querySelectorAll(".rarity-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        filterAchievements(category, rarity);
+    });
+});
+</script>
 
 
 {% endblock %}

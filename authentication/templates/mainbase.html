@@ -270,6 +270,49 @@
                 <span class="menu-title">Add Content Creator</span>
             </a>
         </li>
+        <li class="nav-item">
+    <a class="nav-link" href="{% url 'category_list' %}">
+        <i class="typcn typcn-folder menu-icon"></i>
+        <span class="menu-title">Category List</span>
+    </a>
+</li>
+
+
+
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'difficulty_list' %}">
+        <i class="typcn typcn-chart-bar menu-icon"></i>
+        <span class="menu-title">Difficulty List</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'user_achievement_list' %}">
+        <i class="bi bi-person-badge me-2"></i>
+        User Achievement
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" data-bs-toggle="collapse" href="#achievement_control"
+       aria-expanded="false" aria-controls="achievement_control">
+        <i class="typcn typcn-trophy menu-icon"></i>
+        <span class="menu-title">Achievements</span>
+        <i class="menu-arrow"></i>
+    </a>
+    <div class="collapse" id="achievement_control">
+        <ul class="nav flex-column sub-menu">
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'achievement_list' %}">
+                    <i class="typcn typcn-th-list me-2"></i>
+                    Achievement List
+                </a>
+            </li>
+           
+            
+        </ul>
+    </div>
+</li>
 
         <!-- User Management -->
         <li class="nav-item">
@@ -291,7 +334,9 @@
                         </a>
                     </li>
 
+                    
                 </ul>
+                
             </div>
         </li>
 

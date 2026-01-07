@@ -1,0 +1,38 @@
+{% extends 'mainbase.html' %}
+
+{% block content %}
+<div class="main-panel">
+    <div class="content-wrapper">
+        <div class="row justify-content-center">
+            <div class="col-md-6 grid-margin stretch-card">
+                <div class="card shadow-sm" style="border-top: 5px solid #4B49AC;">
+                    <div class="card-body">
+                        <h4 class="card-title text-primary">Add New Difficulty Level</h4>
+                        <p class="card-description text-muted">Example: Beginner, Intermediate, Advanced</p>
+                        
+                        <form class="forms-sample" method="POST">
+                            {% csrf_token %}
+                            
+                            <div class="form-group">
+                                <label for="level">Difficulty Name</label>
+                                <input type="text" name="level" class="form-control" id="level" placeholder="Enter level name (e.g. Easy)" required>
+                            </div>
+
+                            {% if error %}
+                                <div class="alert alert-danger py-2">
+                                    <small>{{ error }}</small>
+                                </div>
+                            {% endif %}
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary mr-2">Submit</button>
+                                <a href="{% url 'difficulty_list' %}" class="btn btn-light">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,106 +1,75 @@
-{% extends "quizbase.html" %}
-{% load static %}
+{% extends 'homebase.html' %}
 
 {% block content %}
-<div class="main-panel">
-    <div class="content-wrapper">
-    
-        <div class="row">
-            <div class="col-md-10 offset-md-1">
-                
-                <div class="card shadow-lg">
-                    
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                        <h4 class="mb-0">{{ quiz.title }}</h4>
-                        <div class="timer-box bg-white text-dark p-2 rounded fw-bold shadow-sm">
-                            Time Left: <span id="timer" class="text-danger">{{ time_limit }}</span> minutes
-                        </div>
-                    </div>
-                    
-                    <div class="card-body p-4">
-                        <p class="text-muted mb-4">Complete all questions within the given time limit. Your answers will be automatically submitted when the timer reaches zero.</p>
-                        
-                        <form method="POST" id="quiz-form">
-                            {% csrf_token %}
-
-                            {% for question in questions %}
-                            <div class="question-block border rounded p-3 mb-4 shadow-sm">
-                                <h5 class="fw-bold mb-3 text-dark">
-                                    Question {{ forloop.counter }}:
-                                </h5>
-                                <p class="lead">{{ question.text }}</p>
-                                
-                                <div class="options-group mt-3">
-                                    {% for answer in question.answers.all %}
-                                    <div class="form-check p-0">
-                                        <label class="form-check-label d-block border rounded p-3 mb-2" for="q{{ question.id }}_a{{ answer.id }}">
-                                            <input type="radio" 
-                                                   class="form-check-input"
-                                                   name="question_{{ question.id }}" 
-                                                   id="q{{ question.id }}_a{{ answer.id }}"
-                                                   value="{{ answer.id }}" 
-                                                   required>
-                                            <span class="ms-3">{{ answer.text }}</span>
-                                        </label>
-                                    </div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                            {% endfor %}
-                            
-                            <div class="d-grid mt-4">
-                                <button type="submit" id="submit-button" class="btn btn-success btn-lg">
-                                    <i class="mdi mdi-check-circle"></i> Submit Quiz and View Results
-                                </button>
-                            </div>
-                        </form>
-                    </div> 
-                </div>
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-0">{{ quiz.title }}</h2>
+                <small>Category: {{ quiz.category.name }} | Difficulty: {{ quiz.difficulty.name }}</small>
             </div>
+
+            <!-- TIMER DISPLAY -->
+            <div id="timer" class="fs-4 fw-bold text-warning">
+                Time Left: <span id="time_display"></span>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <p class="lead">{{ quiz.description }}</p>
+            <hr>
+
+            <form id="quizForm" method="POST">
+                {% csrf_token %}
+
+                {% for question in questions %}
+                <div class="question-block mb-4 p-3 border rounded bg-light">
+                    <h5><strong>Q{{ forloop.counter }}:</strong> {{ question.text }}</h5>
+                    
+                    <div class="mt-3">
+                        {% for ans in question.answers.all %}
+                        <label class="d-block mb-2">
+                            <input type="radio" 
+                                name="{{ question.id }}" 
+                                value="{{ ans.id }}" 
+                                class="form-check-input">
+                            {{ ans.text }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">Submit Quiz</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
+<!-- ================= TIMER SCRIPT ================= -->
 <script>
-    // --- JavaScript for Timer Logic (Updated to use Bootstrap classes) ---
-    
-    // Get time limit from context and convert to seconds
-    let timeInMinutes = parseInt("{{ time_limit }}");
-    let timeInSeconds = timeInMinutes * 60;
-    
-    const timerDisplay = document.getElementById('timer');
-    const quizForm = document.getElementById('quiz-form');
-    const timerBox = document.querySelector('.timer-box'); // Select the whole timer box
+    // TOTAL SECONDS FROM QUIZ MODEL
+    let totalSeconds = {{ quiz.time_limit_minutes|default:0 }} * 60;
 
-    const countdown = setInterval(() => {
-        if (timeInSeconds <= 0) {
-            clearInterval(countdown);
-            alert("Time's up! Your answers are being submitted automatically.");
-            
-            document.getElementById('submit-button').disabled = true;
-            quizForm.submit(); 
-            return;
-        }
-        
-        // Calculate minutes and seconds for display
-        const minutes = Math.floor(timeInSeconds / 60);
-        const seconds = timeInSeconds % 60;
-        
-        // Update display: e.g., 29:05
-        timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-        
-        // Warning: Change color when time is low (e.g., last 5 minutes = 300 seconds)
-        if (timeInSeconds <= 300) {
-            timerBox.classList.add('bg-danger', 'text-white');
-            timerDisplay.classList.remove('text-danger');
+    function updateTimer() {
+        let minutes = Math.floor(totalSeconds / 60);
+        let seconds = totalSeconds % 60;
+
+        document.getElementById("time_display").innerHTML =
+            `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        if (totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            // Auto-submit (optional)
+            // document.getElementById("quizForm").submit();
         }
 
-        timeInSeconds--;
-    }, 1000);
+        totalSeconds--;
+    }
 
-    // Stop timer if user submits manually before time runs out
-    quizForm.addEventListener('submit', () => {
-        clearInterval(countdown);
-    });
+    let timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
 </script>
-{% endblock content %}
+{% endblock %}

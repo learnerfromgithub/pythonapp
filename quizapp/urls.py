@@ -14,7 +14,8 @@ urlpatterns = [
     # Add other quiz-related paths here
 
 
-  
+
+
 
     path('creator/quizzes/', views.quiz_list_view, name='quiz_list'),
 
@@ -24,8 +25,9 @@ urlpatterns = [
     path("home-dashboard/", views.home_dashboard, name="home_dashboard"),
     path("progress-dashboard/", views.progress_dashboard, name="progress_dashboard"),
     path('quiz/<int:quiz_id>/start/', views.start_quiz_view, name='start_quiz'),
-    path('quiz/<int:quiz_id>/submit/', views.submit_quiz_view, name='submit_quiz'),
+   
     path('quiz/result/<int:result_id>/', views.quiz_result_view, name='quiz_result'),
+    path('quiz/take/<int:quiz_id>/', views.take_quiz_view, name='take_quiz'),
 
 
 ]

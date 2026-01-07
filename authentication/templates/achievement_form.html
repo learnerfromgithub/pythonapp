@@ -1,0 +1,136 @@
+{% extends 'mainbase.html' %}
+{% block content %}
+
+<div class="container-fluid mt-3"> 
+    <div class="row justify-content-center">
+        <div class="col-lg-11 col-xl-12"> 
+            <div class="card main-card shadow-sm border-0 overflow-hidden">
+                <div class="top-gradient-bar"></div>
+                
+                <div class="card-header bg-white py-3 px-4 border-0"> 
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h4 class="font-weight-bold text-dark mb-0">New Achievement</h4> 
+                            <p class="text-muted mb-0 small text-uppercase letter-spacing-1">Configuration Panel</p>
+                        </div>
+                        <div class="icon-box-small bg-soft-primary text-primary"> 
+                            <i class="typcn typcn-group-outline" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body px-4 py-3"> 
+                    <form method="POST" enctype="multipart/form-data" class="modern-form">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-8"> 
+                                <div class="form-group mb-2"> 
+                                    <label class="small font-weight-bold mb-1">Achievement Title</label>
+                                    <div class="input-with-icon">
+                                        <i class="typcn typcn-edit text-muted"></i>
+                                        <input type="text" name="title" class="form-control form-control-sm" placeholder="Title..." required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-2">
+                                    <label class="small font-weight-bold mb-1">Description</label>
+                                    <textarea name="description" class="form-control form-control-sm" rows="2" placeholder="Brief explanation..." required></textarea>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="row">
+                                    <div class="col-6 col-md-12">
+                                        <div class="form-group mb-2">
+                                            <label class="small font-weight-bold mb-1">Category & Rarity</label>
+                                            <div class="d-flex gap-1">
+                                                <select name="category" class="form-control form-control-sm">
+                                                    <option value="" disabled selected>Category...</option>
+                                                    <option value="streaks">🔥 Streaks</option>
+                                                    <option value="accuracy">🎯 Accuracy</option>
+                                                    <option value="speed">⚡ Speed</option>
+                                                    <option value="dedication">📚 Dedication</option>
+                                                    <option value="mastery">🏆 Mastery</option>
+                                                    <option value="social">🤝 Social</option>
+                                                </select>
+                                                <select name="rarity" class="form-control form-control-sm ml-1">
+                                                    <option value="" disabled selected>Rarity...</option>
+                                                    <option value="common">Common</option>
+                                                    <option value="rare">Rare</option>
+                                                    <option value="epic">Epic</option>
+                                                    <option value="legendary">Legendary</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-12">
+                                        <div class="form-group mb-0">
+                                            <label class="small font-weight-bold mb-1">Badge Icon</label>
+                                            <div class="upload-area-compact" id="drop-area"> 
+                                                <i class="typcn typcn-image-outline mr-1"></i>
+                                                <span class="small font-weight-bold">Upload Image</span>
+                                                <input type="file" name="image" class="file-input-hidden" id="fileInput">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-3"> 
+
+                        <div class="row align-items-center">
+                            <div class="col-md-3 col-6">
+                                <div class="input-group input-group-sm">
+                                    <div class="input-group-prepend"><span class="input-group-text py-0">Target</span></div>
+                                    <input type="number" name="target_value" class="form-control" placeholder="0" required title="Value required to unlock">
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="input-group input-group-sm">
+                                    <div class="input-group-prepend"><span class="input-group-text py-0">Points</span></div>
+                                    <input type="number" name="points" class="form-control" value="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-right mt-3 mt-md-0">
+                                <a href="{% url 'achievement_list' %}" class="btn btn-sm btn-link text-muted mr-3">Discard</a>
+                                <button type="submit" class="btn btn-primary btn-sm px-5 shadow-sm font-weight-bold">
+                                    Save Achievement
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Sab purana style barkrar hai */
+    .main-card { border-radius: 10px; width: 100%; }
+    .top-gradient-bar { height: 4px; background: linear-gradient(90deg, #7978e9 0%, #05dbdf 100%); }
+    .icon-box-small { width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+    .bg-soft-primary { background-color: rgba(121, 120, 233, 0.1); }
+    .form-control-sm { border: 1.5px solid #edf1f7; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; }
+    .input-with-icon { position: relative; }
+    .input-with-icon i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 10; font-size: 1rem; }
+    .input-with-icon .form-control { padding-left: 32px !important; }
+    .upload-area-compact { border: 1.5px dashed #d1d9e6; padding: 10px; text-align: center; border-radius: 6px; background: #f9fbff; cursor: pointer; }
+    .file-input-hidden { display: none; }
+    .input-group-text { font-size: 0.75rem; font-weight: bold; background: #f8f9fa; color: #6c757d; }
+    .btn-sm { border-radius: 6px; font-size: 0.85rem; }
+</style>
+
+<script>
+    document.getElementById('drop-area').onclick = function() { document.getElementById('fileInput').click(); };
+    document.getElementById('fileInput').onchange = function() {
+        if(this.files.length > 0) {
+            document.querySelector('#drop-area span').innerText = this.files[0].name;
+            document.querySelector('#drop-area i').className = "typcn typcn-tick text-success";
+        }
+    };
+</script>
+
+{% endblock %}

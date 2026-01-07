@@ -1,0 +1,23 @@
+<h3>{{ title }}</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Quiz</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Attempted At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.user.username }}</td>
+            <td>{{ r.quiz.title }}</td>
+            <td>{{ r.score }}</td>
+            <td>{{ r.percentage }}%</td>
+            <td>{{ r.attempted_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

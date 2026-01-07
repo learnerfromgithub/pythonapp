@@ -1,106 +1,140 @@
 {% extends "homebase.html" %}
-
 {% load static %}
 
-{% block title %}{{ quiz.title }} | Take Quiz{% endblock %}
-
 {% block content %}
-<div class="main-panel">
-    <div class="content-wrapper">
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-3 border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between text-center mb-3">
+                        <div>
+                            <div class="text-success fw-bold h4 mb-0" id="answered-count">0</div>
+                            <small class="text-muted">Answered</small>
+                        </div>
+                        <div>
+                            <div class="text-orange fw-bold h4 mb-0" style="color: #fd7e14;" id="remaining-count">{{ quiz.questions.count }}</div>
+                            <small class="text-muted">Remaining</small>
+                        </div>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div id="progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                    </div>
 
-        <div class="card shadow-lg border-0">
-            <div class="card-body p-4 p-md-5">
-
-                <!-- QUIZ HEADER -->
-                <div class="mb-4 pb-3 border-bottom">
-                    <h1 class="text-primary display-5 fw-bold mb-2">{{ quiz.title }}</h1>
-
-                    <p class="text-muted fs-5">
-                        {{ quiz.description|default:"Test your knowledge with this quiz!" }}
-                    </p>
-
-                    <div class="d-flex flex-wrap gap-4 mt-3 text-secondary">
-                        <span class="d-flex align-items-center">
-                            <i class="mdi mdi-timer-outline fs-4 me-1"></i>
-                            <span class="fw-semibold">Time Limit:</span>
-                            <span class="ms-1">{{ quiz.time_limit_minutes|default:"N/A" }} min</span>
-                        </span>
-
-                        <span class="d-flex align-items-center">
-                            <i class="mdi mdi-signal fs-4 me-1"></i>
-                            <span class="fw-semibold">Difficulty:</span>
-                            <span class="badge bg-info text-dark ms-1 px-3 py-2">
-                                {{ quiz.difficulty|default:"General" }}
-                            </span>
-                        </span>
+                    <div class="text-center py-3 border rounded bg-light">
+                        <div class="text-danger fw-bold display-6" id="time_display">00:00</div>
+                        <small class="text-muted text-uppercase fw-bold">Time Left</small>
                     </div>
                 </div>
+            </div>
 
-                <!-- QUIZ FORM -->
-                <form method="POST" action="{% url 'submit_quiz' quiz.id %}">
-                    {% csrf_token %}
-
-                    {% for q in quiz.questions.all %}
-                        <div class="p-4 mb-4 border rounded-4 shadow-sm bg-white">
-
-                            <!-- QUESTION TEXT -->
-                            <p class="fw-bold fs-5 mb-3">
-                                <span class="text-primary me-2">{{ forloop.counter }}.</span>
-                                {{ q.text }}
-
-                                {% if q.points %}
-                                <span class="badge bg-dark float-end">Points: {{ q.points }}</span>
-                                {% endif %}
-                            </p>
-
-                            <!-- ANSWER OPTIONS -->
-                            <div class="mt-3">
-                                {% for ans in q.answers.all %}
-                                    <label class="d-flex align-items-center p-3 mb-2 border rounded-3 option-hover">
-                                        <input 
-                                            type="radio"
-                                            class="form-check-input me-3"
-                                            name="question_{{ q.id }}"
-                                            value="{{ ans.id }}"
-                                            required
-                                        >
-                                        <span class="fw-normal">{{ ans.text }}</span>
-                                    </label>
-                                {% endfor %}
-                            </div>
-
-                        </div>
-
-                    {% empty %}
-                        <div class="alert alert-warning text-center">
-                            <i class="mdi mdi-alert-circle fs-4 me-2"></i>
-                            No questions found for this quiz yet.
-                        </div>
-                    {% endfor %}
-
-                    <!-- SUBMIT BUTTON -->
-                    <div class="text-end pt-4 mt-4 border-top">
-                        <button type="submit" class="btn btn-success btn-lg px-5 shadow">
-                            <i class="mdi mdi-send me-2"></i> Submit Quiz
-                        </button>
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold border-0">Question Navigation</div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for q in quiz.questions.all %}
+                        <a href="#question-{{ forloop.counter }}" 
+                           id="nav-item-{{ q.id }}"
+                           class="btn btn-light border q-nav-btn" 
+                           style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
+                           {{ forloop.counter }}
+                        </a>
+                        {% endfor %}
                     </div>
-
-                </form>
-
+                </div>
             </div>
         </div>
 
+        <div class="col-md-9">
+            <form id="quizForm" method="POST" action="{% url 'take_quiz' quiz.id %}">
+                {% csrf_token %}
+                
+                {% for q in quiz.questions.all %}
+                <div class="card shadow-sm mb-4 border-0 p-3 question-block" id="question-{{ forloop.counter }}">
+                    <div class="card-header bg-white border-0 d-flex align-items-center">
+                        <span class="badge rounded-circle bg-primary me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+                            {{ forloop.counter }}
+                        </span>
+                        <h5 class="mb-0 text-secondary">Question {{ forloop.counter }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-4">{{ q.text }}</h4>
+
+                        <div class="row">
+                            {% for ans in q.answers.all %}
+                            <div class="col-12 mb-2">
+                                <label class="d-flex align-items-center p-3 border rounded-3 option-label w-100" style="cursor: pointer;">
+                                    <input type="radio" 
+                                           name="question_{{ q.id }}" 
+                                           value="{{ ans.id }}" 
+                                           data-question-id="{{ q.id }}"
+                                           class="form-check-input me-3 quiz-radio" 
+                                           required>
+                                    <span>{{ ans.text }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="card shadow-sm border-0 mb-5">
+                    <div class="card-body d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary px-4">Previous Question</button>
+                        <button type="submit" class="btn btn-primary px-5">Submit Quiz</button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 <style>
-/* Hover Effect for Options */
-.option-hover:hover {
-    background: #f2f7ff;
-    border-color: #c8dcff;
-    cursor: pointer;
-    transition: 0.25s;
-}
+    .option-label:hover { background-color: #f8f9fa; border-color: #0d6efd; }
+    .option-label:has(input:checked) { background-color: #eef5ff; border-color: #0d6efd; box-shadow: 0 0 0 1px #0d6efd; }
+    .q-nav-btn.active-nav { background-color: #6f42c1 !important; color: white !important; border-color: #6f42c1 !important; }
 </style>
 
+<script>
+    // 1. TIMER LOGIC
+    let totalSeconds = {{ quiz.time_limit_minutes|default:20 }} * 60;
+    const timeDisplay = document.getElementById("time_display");
+
+    function updateTimer() {
+        if (totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("quizForm").submit();
+            return;
+        }
+        let mins = Math.floor(totalSeconds / 60);
+        let secs = totalSeconds % 60;
+        timeDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        totalSeconds--;
+    }
+    let timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // 2. NAVIGATION & PROGRESS LOGIC
+    const totalQ = {{ quiz.questions.count }};
+    const radios = document.querySelectorAll('.quiz-radio');
+    
+    radios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const qId = this.getAttribute('data-question-id');
+            // Highlight nav box
+            document.getElementById(`nav-item-${qId}`).classList.add('active-nav');
+            
+            // Update counts
+            const answered = document.querySelectorAll('.quiz-radio:checked').length;
+            document.getElementById('answered-count').innerText = answered;
+            document.getElementById('remaining-count').innerText = totalQ - answered;
+            
+            // Update Progress Bar
+            const percent = (answered / totalQ) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+        });
+    });
+</script>
 {% endblock %}

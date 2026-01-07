@@ -1,185 +1,124 @@
-{% extends "homebase.html" %}
-{% load static %}
-
-{% block title %}Quiz Result | {{ result.quiz.title }}{% endblock %}
+{% extends 'homebase.html' %}
 
 {% block content %}
+<div class="container mt-5">
 
-<style>
-    .result-card {
-        border-radius: 22px;
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(12px);
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-        transition: 0.3s ease;
-    }
+    <div class="card shadow-lg border-0 rounded-lg mb-4 text-center bg-dark text-white">
+        <div class="card-body py-5">
+            <h1 class="display-3 fw-bold text-warning">{{ total_points_earned }}</h1>
+            <p class="text-uppercase tracking-wider">Total Points Earned</p>
+            <div class="badge bg-success p-2 px-4 fs-5">{{ result.percentage }}% Accuracy</div>
+        </div>
+    </div>
 
-    .result-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 14px 40px rgba(0,0,0,0.12);
-    }
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-3 border-start border-primary border-5">
+                <h6 class="text-muted text-uppercase small">Correct</h6>
+                <h2 class="text-primary">{{ correct_count }}</h2>
+                <small class="text-muted">Out of {{ total_questions }}</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-3 border-start border-danger border-5">
+                <h6 class="text-muted text-uppercase small">Incorrect</h6>
+                <h2 class="text-danger">{{ incorrect_count }}</h2>
+                <small class="text-muted">{{ error_percentage|floatformat:1 }}% error rate</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-3 border-start border-info border-5">
+                <h6 class="text-muted text-uppercase small">Time Taken</h6>
+                <h2 class="text-info">{{ time_taken_minutes }}:{{ time_taken_seconds|stringformat:"02d" }}</h2>
+                <small class="text-muted">Minutes:Seconds</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 text-center p-3 border-start border-warning border-5">
+                <h6 class="text-muted text-uppercase small">Speed</h6>
+                <h2 class="text-warning">{{ speed }}</h2>
+                <small class="text-muted">Questions per min</small>
+            </div>
+        </div>
+    </div>
 
-    .stat-box {
-        border-radius: 20px;
-        background: #f9fafc;
-        padding: 20px;
-        transition: 0.3s;
-    }
-
-    .stat-box:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-    }
-
-    .fade-in {
-        animation: fadeIn 0.9s ease-out;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    .btn-lg {
-        border-radius: 14px !important;
-        padding: 12px 26px !important;
-        font-weight: 600;
-    }
-</style>
-
-<div class="container py-5 fade-in">
-    <div class="row justify-content-center">
-        <div class="col-lg-8 col-md-10">
-
-            <div class="card result-card p-4 border-0">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card shadow-sm border-0 mb-5">
+                <div class="card-header bg-white fw-bold text-center">Points Breakdown</div>
                 <div class="card-body">
-
-                    <!-- HEADER -->
-                    <div class="text-center mb-5 p-4 rounded" style="background: #eef3ff;">
-                        <h2 class="text-primary display-6 mb-3">
-                            <span style="font-size: 2.5rem;">🎉</span> Excellent Effort!
-                        </h2>
-                        <p class="fs-5 text-muted">Here is your quiz performance summary.</p>
-
-                        <div class="d-flex justify-content-center align-items-center mt-4 mb-3">
-
-                            <div class="me-4 text-center">
-                                <h1 class="display-4 fw-bold text-success">
-                                    {{ result.percentage|floatformat:0 }}%
-                                </h1>
-                                <span class="text-muted fw-semibold">Score</span>
-                            </div>
-
-                            <div class="mx-4 text-center">
-                                <h1 class="display-4 fw-bold text-dark">
-                                    {{ result.score }}/{{ total_questions }}
-                                </h1>
-                                <span class="text-muted fw-semibold">Correct</span>
-                            </div>
-
-                            <div class="ms-4 text-center">
-                                <h1 class="display-4 fw-bold text-warning">
-                                    +{{ total_points_earned }}
-                                </h1>
-                                <span class="text-muted fw-semibold">Points</span>
-                            </div>
-
-                        </div>
-
-                        <p class="text-secondary mt-3">
-                            Keep practicing to boost your skills even more!
-                        </p>
-                    </div>
-
-                    <!-- POINTS BREAKDOWN -->
-                    <h4 class="fw-bolder mb-3 text-secondary border-bottom pb-2">
-                        Points Breakdown
-                    </h4>
-
-                    <div class="row text-center">
-
-                        <div class="col-4 p-2">
-                            <div class="stat-box">
-                                <h5 class="fw-bold mb-1">{{ base_points }}</h5>
-                                <small class="text-muted">Base Points</small>
-                            </div>
-                        </div>
-
-                        <div class="col-4 p-2">
-                            <div class="stat-box">
-                                <h5 class="fw-bold mb-1 text-success">{{ time_bonus }}</h5>
-                                <small class="text-muted">Time Bonus</small>
-                            </div>
-                        </div>
-
-                        <div class="col-4 p-2">
-                            <div class="stat-box">
-                                <h5 class="fw-bold mb-1 text-danger">{{ accuracy_bonus }}</h5>
-                                <small class="text-muted">Accuracy Bonus</small>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- QUIZ STATS -->
-                    <h4 class="fw-bolder mt-5 mb-3 text-secondary border-bottom pb-2">
-                        Quiz Statistics
-                    </h4>
-
-                    <div class="row text-center g-3 mb-5">
-
-                        <div class="col-sm-3">
-                            <div class="stat-box text-success">
-                                <h4 class="fw-bold mb-1">{{ correct_count }}</h4>
-                                <small>Correct</small>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-3">
-                            <div class="stat-box text-danger">
-                                <h4 class="fw-bold mb-1">{{ incorrect_count }}</h4>
-                                <small>Incorrect</small>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-3">
-                            <div class="stat-box text-info">
-                                <h4 class="fw-bold mb-1">
-                                    {{ time_taken_minutes }}:{{ time_taken_seconds|stringformat:"02d" }}
-                                </h4>
-                                <small>Time Taken</small>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-3">
-                            <div class="stat-box text-primary">
-                                <h4 class="fw-bold mb-1">{{ speed }}</h4>
-                                <small>Answers/Minute</small>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- BUTTONS -->
-                    <div class="d-flex justify-content-center gap-3">
-
-                        <a href="{% url 'start_quiz' result.quiz.id %}" 
-                           class="btn btn-warning btn-lg">
-                            Retake Quiz
-                        </a>
-
-                        <a href="{% url 'progress_dashboard' %}" 
-                           class="btn btn-success btn-lg">
-                            Try Another Quiz
-                        </a>
-
-                    </div>
-
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td>Base Score (Correct × 10)</td>
+                            <td class="text-end fw-bold">{{ base_points }}</td>
+                        </tr>
+                        <tr>
+                            <td>Time Bonus</td>
+                            <td class="text-end fw-bold text-success">+{{ time_bonus }}</td>
+                        </tr>
+                        <tr>
+                            <td>Accuracy Bonus</td>
+                            <td class="text-end fw-bold text-success">+{{ accuracy_bonus }}</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="fw-bold">Final Total</td>
+                            <td class="text-end fw-bold text-primary fs-5">{{ total_points_earned }}</td>
+                        </tr>
+                    </table>
                 </div>
             </div>
-
         </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-header bg-primary text-white">Review Your Answers</div>
+        <div class="list-group list-group-flush">
+            {% for ua in user_answers %}
+            <div class="list-group-item p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="mb-1">Q{{ forloop.counter }}: {{ ua.question.text }}</h5>
+                    {% if ua.is_correct %}
+                        <span class="badge bg-success-soft text-success">Correct</span>
+                    {% else %}
+                        <span class="badge bg-danger-soft text-danger">Incorrect</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-3">
+                    <p class="mb-1 small text-muted">Your Selection:</p>
+                    <div class="p-2 border rounded {% if ua.is_correct %}bg-success-light border-success text-success{% else %}bg-danger-light border-danger text-danger{% endif %}">
+                        {{ ua.selected_answer.text }}
+                    </div>
+                </div>
+                
+                {% if not ua.is_correct %}
+                <div class="mt-2">
+                    <p class="mb-1 small text-muted">Correct Answer:</p>
+                    <div class="p-2 border rounded bg-light text-dark">
+                        {{ ua.correct_answer.text }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="p-5 text-center text-muted italic">
+                No individual answer records found.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="text-center my-5">
+        <a href="{% url 'progress_dashboard' %}" class="btn btn-secondary px-4">Back to Progress</a>
+        <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary px-4 ms-2">Retake Quiz</a>
     </div>
 </div>
 
+<style>
+    .bg-success-soft { background-color: #e8f5e9; color: #2e7d32; }
+    .bg-danger-soft { background-color: #ffebee; color: #c62828; }
+    .bg-success-light { background-color: #f1f8f5; }
+    .bg-danger-light { background-color: #fff8f8; }
+    .border-5 { border-width: 5px !important; }
+</style>
 {% endblock %}

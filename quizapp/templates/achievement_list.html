@@ -1,0 +1,131 @@
+{% comment %} {% extends "homebase.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Grid Layout */
+    .achievement-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: flex-start;
+    }
+
+    /* Card Base Style */
+    .achievement-card {
+        width: calc(25% - 15px); /* 4 cards per row */
+        min-width: 250px;
+        padding: 25px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Locked State Styling */
+    .card-locked {
+        filter: grayscale(1);
+        opacity: 0.7;
+    }
+
+    .card-locked:hover {
+        filter: grayscale(0.5);
+        opacity: 0.9;
+    }
+
+    /* Badge Image styling */
+    .badge-img {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 15px;
+        object-fit: contain;
+    }
+
+    /* Rarity Badges */
+    .rarity-tag {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 10px;
+        text-transform: uppercase;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 10px;
+    }
+    .rarity-common { background: #f0f0f0; color: #666; }
+    .rarity-rare { background: #e3f2fd; color: #1565c0; }
+    .rarity-epic { background: #f3e5f5; color: #7b1fa2; }
+    .rarity-legendary { background: #fffde7; color: #fbc02d; border: 1px solid #fbc02d; }
+
+    /* Progress Bar */
+    .progress-container {
+        height: 8px;
+        background: rgba(0,0,0,0.05);
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #1a73e8, #4a8df7);
+        border-radius: 10px;
+        transition: width 0.5s ease-in-out;
+    }
+
+    @media (max-width: 768px) {
+        .achievement-card { width: 100%; }
+    }
+</style>
+
+<div class="main-panel">
+    <div class="content-wrapper">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold">Trophy Room</h3>
+                <p class="text-muted">You have unlocked <strong>{{ total_unlocked }}</strong> out of <strong>{{ total_count }}</strong> badges.</p>
+            </div>
+            <div class="stats-badge p-3 bg-white rounded shadow-sm">
+                <h4 class="m-0 text-primary">{{ total_unlocked }}/{{ total_count }}</h4>
+            </div>
+        </div>
+
+        <div class="achievement-grid">
+            {% for item in achievements %}
+            <div class="achievement-card {% if not item.unlocked %}card-locked{% endif %}">
+                <span class="rarity-tag rarity-{{ item.details.rarity }}">
+                    {{ item.details.rarity }}
+                </span>
+
+                {% if item.details.image %}
+                    <img src="{{ item.details.image.url }}" class="badge-img" alt="Badge">
+                {% else %}
+                    <img src="{% static 'images/default_badge.png' %}" class="badge-img" alt="Default">
+                {% endif %}
+
+                <h4 class="fw-bold mb-1">{{ item.details.title }}</h4>
+                <p class="small text-muted mb-3">{{ item.details.description }}</p>
+
+                {% if not item.unlocked %}
+                    <div class="progress-container">
+                        <div class="progress-fill" style="width: {{ item.percentage }}%;"></div>
+                    </div>
+                    <small class="text-muted">{{ item.progress }} / {{ item.details.target_value }}</small>
+                {% else %}
+                    <div class="text-success small fw-bold mt-2">
+                        <i class="typcn typcn-tick"></i> Unlocked
+                    </div>
+                    <small class="text-muted">{{ item.unlocked_at|date:"M d, Y" }}</small>
+                {% endif %}
+                
+                <a href="{% url 'achievement_detail' item.details.id %}" class="stretched-link"></a>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %} {% endcomment %}

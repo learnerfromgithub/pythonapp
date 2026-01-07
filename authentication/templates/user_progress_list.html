@@ -1,0 +1,66 @@
+{% extends 'mainbase.html' %}
+{% block content %}
+
+<div class="container-fluid mt-4">
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body py-3">
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control border-start-0" placeholder="Search by username..." value="{{ search_query }}">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="all">All Categories</option>
+                        <option value="streaks" {% if category_filter == 'streaks' %}selected{% endif %}>🔥 Streaks</option>
+                        <option value="accuracy" {% if category_filter == 'accuracy' %}selected{% endif %}>🎯 Accuracy</option>
+                        <option value="speed" {% if category_filter == 'speed' %}selected{% endif %}>⚡ Speed</option>
+                        <option value="dedication" {% if category_filter == 'dedication' %}selected{% endif %}>📚 Dedication</option>
+                        <option value="mastery" {% if category_filter == 'mastery' %}selected{% endif %}>🏆 Mastery</option>
+                        <option value="social" {% if category_filter == 'social' %}selected{% endif %}>🤝 Social</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="rarity" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="all">All Rarities</option>
+                        <option value="common" {% if rarity_filter == 'common' %}selected{% endif %}>Common</option>
+                        <option value="rare" {% if rarity_filter == 'rare' %}selected{% endif %}>Rare</option>
+                        <option value="epic" {% if rarity_filter == 'epic' %}selected{% endif %}>Epic</option>
+                        <option value="legendary" {% if rarity_filter == 'legendary' %}selected{% endif %}>Legendary</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <a href="{% url 'user_achievement_list' %}" class="btn btn-sm btn-outline-secondary w-100">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white py-3 border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">User Achievement Log</h5>
+                <span class="badge bg-soft-primary text-primary">{{ user_progress.count }} Records Found</span>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-select-sm, .form-control-sm { border-radius: 8px; border: 1px solid #edf1f7; }
+    .input-group-text { border: 1px solid #edf1f7; color: #adb5bd; }
+</style>
+
+{% endblock %}

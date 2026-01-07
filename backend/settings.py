@@ -138,3 +138,7 @@ LOGIN_URL = 'login'                         # Used by @login_required
 # STATIC FILES (Essential for CSS/JS)
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
+
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

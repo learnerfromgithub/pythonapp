@@ -1,0 +1,26 @@
+{% extends 'mainbase.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Difficulty Levels</h2>
+    <a href="{% url 'difficulty_create' %}" class="btn btn-primary mb-3">Add New Level</a>
+
+    <table class="table table-bordered shadow-sm">
+        <thead class="bg-light">
+            <tr>
+                <th>#</th>
+                <th>Level Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for diff in difficulties %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ diff.level }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2" class="text-center">No levels found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

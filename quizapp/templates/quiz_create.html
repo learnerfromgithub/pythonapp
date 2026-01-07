@@ -69,6 +69,37 @@
         font-weight: bold;
         margin-top: 10px;
     }
+    /* Category & Difficulty UI Improve */
+.google-select {
+    border: 1px solid #dfe1e5 !important;
+    border-radius: 6px !important;
+    padding: 8px 10px !important;
+    background-color: #fafafa !important;
+    width: 100%;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: #3c4043;
+}
+
+.google-select:hover {
+    background-color: #fff !important;
+    border-color: #c6c6c6 !important;
+}
+
+.google-select:focus {
+    border-color: #4B49AC !important;
+    box-shadow: 0 0 0 2px rgba(75,73,172,0.2) !important;
+    outline: none !important;
+}
+
+.field-label {
+    font-size: 0.78rem;
+    color: #5f6368;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+}
+
 </style>
 
 <div class="main-panel">
@@ -131,19 +162,23 @@
                             <div class="row mt-3">
                                 <div class="col-md-4">
                                     <label class="field-label">Category</label>
-                                    <select name="category" class="google-input">
-                                        {% for code, name in category_choices %}
-                                            <option value="{{ code }}">{{ name }}</option>
-                                        {% endfor %}
-                                    </select>
+<select name="category" class="google-select" required>
+    <option disabled selected>Select Category</option>
+    {% for cat in categories %}
+        <option value="{{ cat.id }}">{{ cat.name }}</option>
+    {% endfor %}
+</select>
+
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="field-label">Difficulty Level</label>
-                                    <select name="difficulty" class="google-input">
-                                        {% for code, name in difficulty_choices %}
-                                            <option value="{{ code }}">{{ name }}</option>
-                                        {% endfor %}
-                                    </select>
+                                  <label class="field-label">Difficulty Level</label>
+<select name="difficulty" class="google-select" required>
+    <option disabled selected>Select Level</option>
+    {% for diff in difficulties %}
+        <option value="{{ diff.id }}">{{ diff.level }}</option>
+    {% endfor %}
+</select>
+
                                 </div>
                                 <div class="col-md-4">
                                     <label class="field-label">Time Limit (Mins)</label>

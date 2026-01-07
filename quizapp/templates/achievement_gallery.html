@@ -1,0 +1,180 @@
+{% extends "homebase.html" %}
+{% block content %}
+<style>
+    :root {
+        --bg-glass: rgba(255, 255, 255, 0.8);
+        --accent-blue: #007bff;
+        --lock-bg: rgba(255, 255, 255, 1);
+        --streak-orange: #ff6b1a;
+    }
+
+    .gallery-container { padding: 40px 20px; background-color: #f8f9fa; min-height: 100vh; }
+
+    /* Top Progress Card */
+    .stats-header {
+        background: white; border-radius: 24px; padding: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05); text-align: center;
+        max-width: 650px; margin: 0 auto 40px;
+    }
+
+    /* Filter Bar Styling */
+    .filter-section {
+        background: white; border-radius: 20px; padding: 12px;
+        display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+        margin-bottom: 40px; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+    }
+    .filter-btn {
+        border-radius: 30px; padding: 8px 20px; font-size: 14px; font-weight: 500;
+        border: 1px solid #f0f0f0; background: white; transition: 0.3s;
+        text-decoration: none; color: #666;
+    }
+    .filter-btn.active { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
+
+    /* Achievement Grid */
+    .achievement-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px; max-width: 1200px; margin: 0 auto;
+    }
+
+    /* Achievement Card */
+    .ach-card {
+        background: white; border-radius: 24px; padding: 30px 20px;
+        text-align: center; border: 1px solid #eee;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        position: relative; overflow: hidden;
+    }
+    .ach-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+    
+    /* Icon and Lock Styling */
+    .ach-icon-wrapper {
+        width: 110px; height: 110px; margin: 0 auto 20px;
+        display: flex; align-items: center; justify-content: center;
+        position: relative;
+    }
+
+    .ach-icon-wrapper img {
+        width: 100%; height: 100%; object-fit: contain; transition: 0.3s;
+    }
+
+    .center-lock {
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--lock-bg);
+        width: 45px; height: 45px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        z-index: 5; font-size: 20px;
+    }
+
+    /* Gray out icons for locked achievements */
+    .is-locked .ach-icon-wrapper img, 
+    .is-locked .emoji-icon {
+        filter: grayscale(1) opacity(0.3);
+    }
+    .is-locked { background-color: #fafafa; border-color: #f0f0f0; }
+
+    /* Rarity Tags */
+    .rarity-pill {
+        display: inline-block; padding: 4px 12px; border-radius: 20px;
+        font-size: 10px; font-weight: 800; text-transform: uppercase;
+        margin-bottom: 8px; letter-spacing: 0.5px;
+    }
+    .rarity-common { background: #e9ecef; color: #495057; }
+    .rarity-rare { background: #cfe2ff; color: #084298; }
+    .rarity-epic { background: #f3e5f5; color: #7b1fa2; }
+    .rarity-legendary { background: #fff3cd; color: #856404; }
+
+    .ach-title { font-size: 1.15rem; font-weight: 700; color: #212529; }
+    .points-badge { color: var(--accent-blue); font-weight: 700; font-size: 14px; margin-bottom: 15px; display: block;}
+
+    /* Progress Styling */
+    .progress { background-color: #eee; border-radius: 20px; overflow: hidden; }
+    .progress-bar-gradient {
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        transition: width 0.8s ease;
+    }
+</style>
+
+<div class="gallery-container">
+    <div class="container">
+        <div class="stats-header">
+            <h2 class="fw-bold mb-3">Achievement Gallery</h2>
+            <p class="text-muted">Master quizzes to unlock exclusive badges and streaks</p>
+            <div class="display-5 fw-bold text-dark mb-2">{{ unlocked_count }}/{{ total_count }}</div>
+            <div class="progress mx-auto mb-2" style="height: 12px; max-width: 300px;">
+                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ overall_percentage }}%"></div>
+            </div>
+            <span class="badge bg-light text-dark border">{{ overall_percentage }}% Total Completion</span>
+        </div>
+
+        <div class="filter-section">
+            <a href="?category=all&rarity={{ selected_rarity }}" class="filter-btn {% if selected_category == 'all' %}active{% endif %}">All Categories</a>
+            {% for cat_val, cat_name in categories %}
+                <a href="?category={{ cat_val }}&rarity={{ selected_rarity }}" class="filter-btn {% if selected_category == cat_val %}active{% endif %}">
+                    {{ cat_name }}
+                </a>
+            {% endfor %}
+            <div class="vr mx-2"></div>
+            {% for rar_val, rar_name in rarities %}
+                <a href="?rarity={{ rar_val }}&category={{ selected_category }}" class="filter-btn {% if selected_rarity == rar_val %}active{% endif %}">
+                    {{ rar_name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="achievement-grid">
+            {% for ach in achievements %}
+            <div class="ach-card {% if not ach.unlocked %}is-locked{% endif %}">
+                
+                <div class="rarity-pill rarity-{{ ach.details.rarity }}">
+                    {{ ach.details.get_rarity_display }}
+                </div>
+
+                <div class="ach-icon-wrapper">
+                    {% if not ach.unlocked %}
+                        <div class="center-lock">🔒</div>
+                    {% endif %}
+
+                    {% if ach.details.image %}
+                        <img src="{{ ach.details.image.url }}" alt="{{ ach.details.title }}">
+                    {% else %}
+                        <div class="emoji-icon" style="font-size: 50px;">
+                            {% if ach.details.category == 'streaks' %}🔥
+                            {% elif ach.details.category == 'accuracy' %}🎯
+                            {% elif ach.details.category == 'speed' %}⚡
+                            {% elif ach.details.category == 'dedication' %}📅
+                            {% elif ach.details.category == 'mastery' %}🏆
+                            {% elif ach.details.category == 'social' %}🤝
+                            {% else %}🏅{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <h5 class="ach-title mb-1">{{ ach.details.title }}</h5>
+                <p class="text-muted small mb-2" style="min-height: 40px;">{{ ach.details.description }}</p>
+                
+                <span class="points-badge">+{{ ach.details.points }} XP</span>
+
+                <div class="custom-progress-container">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if ach.unlocked %}bg-success{% else %}progress-bar-gradient{% endif %}" 
+                             role="progressbar" 
+                             style="width: {{ ach.percent }}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span class="text-muted" style="font-size: 11px; font-weight: 700;">{{ ach.percent }}% Complete</span>
+                        <span class="text-muted" style="font-size: 11px; font-weight: 700;">
+                            {{ ach.current_progress }} / {{ ach.details.target_value }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No achievements found for this filter.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

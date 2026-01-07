@@ -6,10 +6,10 @@ from django.contrib.auth.hashers import make_password
 from django.contrib import messages
 from django.utils import timezone
 from datetime import timedelta
-from .models import CustomUser, Role 
+from .models import CustomUser, Role ,Category,Difficulty
 from django.utils.crypto import get_random_string  # <-- ADD THIS
 from .decorators import role_required
-
+from quizapp.models import Achievement, UserAchievement
 from django.contrib.auth.decorators import login_required
 
 # Default Redirect URL for Approved Users (Matches quiz/urls.py)
@@ -253,3 +253,116 @@ def create_creator_view(request):
         return redirect("admin_dashboard")
 
     return render(request, "create_creator.html")
+
+@login_required
+def category_list(request):
+    categories = Category.objects.all()
+    return render(request, 'category_list.html', {'categories': categories})
+
+@login_required
+def category_create(request):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        
+        # Avoid duplicates
+        if Category.objects.filter(name__iexact=name).exists():
+            return render(request, 'category_create.html', {
+                'error': "Category already exists!"
+            })
+        
+        Category.objects.create(name=name)
+        return redirect('category_list')
+
+    return render(request, 'category_create.html')
+@login_required
+def difficulty_list(request):
+    difficulties = Difficulty.objects.all()
+    return render(request, 'difficulty_list.html', {'difficulties': difficulties})
+
+@login_required
+def difficulty_create(request):
+    if request.method == "POST":
+        level = request.POST.get("level")
+        
+        # Duplicate check (e.g., Easy vs easy)
+        if Difficulty.objects.filter(level__iexact=level).exists():
+            return render(request, 'difficulty_create.html', {
+                'error': "This difficulty level already exists!"
+            })
+        
+        Difficulty.objects.create(level=level)
+        return redirect('difficulty_list')
+
+    return render(request, 'difficulty_create.html')
+
+
+
+# 1. Saari achievements dekhne ke liye
+def achievement_list(request):
+    achievements = Achievement.objects.all()
+    return render(request, 'achievement_list.html', {'achievements': achievements})
+
+# 2. Nayi achievement add karne ke liye
+def achievement_create(request):
+    if request.method == "POST":
+        title = request.POST.get('title', '')
+        description = request.POST.get('description', '')
+        category = request.POST.get('category', 'streaks')
+        rarity = request.POST.get('rarity', 'common')
+        
+        # FIX: Form se aane wala data text hota hai, isay number (int) banana zaroori hai
+        try:
+            points = int(request.POST.get('points', 0))
+            target_value = int(request.POST.get('target_value', 0))
+        except ValueError:
+            points = 0
+            target_value = 0
+
+        image = request.FILES.get('image')
+
+        if not description:
+            return render(request, 'achievement_form.html', {'error': 'Description is required!'})
+
+        # Model creation
+        Achievement.objects.create(
+            title=title,
+            description=description,
+            category=category,
+            rarity=rarity,
+            points=points,
+            target_value=target_value,
+            image=image
+        )
+        return redirect('achievement_list')
+
+    return render(request, 'achievement_form.html')
+
+def user_achievement_list(request):
+    # Base Query
+    user_progress = UserAchievement.objects.all().select_related('user', 'achievement')
+
+    # 1. Search by Username
+    search_query = request.GET.get('search', '')
+    if search_query:
+        user_progress = user_progress.filter(user__username__icontains=search_query)
+
+    # 2. Filter by Category
+    category_filter = request.GET.get('category', '')
+    if category_filter and category_filter != 'all':
+        user_progress = user_progress.filter(achievement__category=category_filter)
+
+    # 3. Filter by Rarity
+    rarity_filter = request.GET.get('rarity', '')
+    if rarity_filter and rarity_filter != 'all':
+        user_progress = user_progress.filter(achievement__rarity=rarity_filter)
+
+    # Sorting
+    user_progress = user_progress.order_by('-unlocked_at')
+
+    context = {
+        'user_progress': user_progress,
+        'search_query': search_query,
+        'category_filter': category_filter,
+        'rarity_filter': rarity_filter,
+    }
+    return render(request, 'user_progress_list.html', context)

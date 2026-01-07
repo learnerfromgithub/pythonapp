@@ -1,0 +1,143 @@
+{% extends 'mainbase.html' %}
+{% block content %}
+
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="font-weight-bold text-dark mb-1">Achievement Gallery</h3>
+            
+        </div>
+        <a href="{% url 'achievement_create' %}" class="btn btn-primary shadow-sm rounded-pill px-4">
+            <i class="typcn typcn-plus mr-1"></i> Create New
+        </a>
+    </div>
+
+    <div class="row">
+        {% for ach in achievements %}
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+            <div class="card achievement-card h-100 border-0 shadow-sm">
+                <div class="rarity-tag tag-{{ ach.rarity }}">
+                    {{ ach.get_rarity_display }}
+                </div>
+
+                <div class="card-body text-center pt-5">
+                    <div class="icon-hexagon mx-auto mb-3">
+                        {% if ach.image %}
+                            <img src="{{ ach.image.url }}" class="achievement-img">
+                        {% else %}
+                            <span class="display-4">🏅</span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="font-weight-bold mb-1">{{ ach.title }}</h5>
+                    <p class="text-muted small px-2 mb-3">{{ ach.description|truncatechars:60 }}</p>
+
+                    <div class="achievement-meta d-flex justify-content-around bg-light rounded-lg py-2 mb-3">
+                        <div class="text-center">
+                            <span class="d-block small text-muted text-uppercase">Target</span>
+                            <span class="font-weight-bold text-dark">{{ ach.target_value }}</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="d-block small text-muted text-uppercase">Points</span>
+                            <span class="font-weight-bold text-success">+{{ ach.points }}</span>
+                        </div>
+                    </div>
+                    
+                    <span class="badge badge-outline-info rounded-pill px-3 py-2 mb-3">
+                        {{ ach.get_category_display }}
+                    </span>
+                </div>
+
+                <div class="card-footer bg-white border-0 d-flex justify-content-between pb-4">
+                    <button class="btn btn-sm btn-outline-light text-muted border flex-grow-1 mr-2">
+                        <i class="typcn typcn-eye"></i> View
+                    </button>
+                    <a href="#" class="btn btn-sm btn-soft-primary border-0 px-4">
+                        <i class="typcn typcn-edit"></i> Edit
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="empty-state">
+                <i class="typcn typcn-folder-open display-1 text-light"></i>
+                <p class="text-muted mt-3">No achievements created yet.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Card Design */
+    .achievement-card {
+        transition: all 0.3s ease;
+        border-radius: 20px !important;
+        position: relative;
+        overflow: hidden;
+    }
+    .achievement-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+
+    /* Rarity Tags */
+    .rarity-tag {
+        position: absolute;
+        top: 15px;
+        right: -35px;
+        transform: rotate(45deg);
+        width: 120px;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 3px 0;
+        color: white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .tag-common { background: #94a3b8; }
+    .tag-rare { background: #0ea5e9; }
+    .tag-epic { background: #a855f7; }
+    .tag-legendary { background: linear-gradient(45deg, #f59e0b, #ef4444); }
+
+    /* Hexagon Icon */
+    .icon-hexagon {
+        width: 80px;
+        height: 20px;
+        background: #fdfdfd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        box-shadow: inset 0 0 0 2px #f1f5f9, 0 8px 15px rgba(0,0,0,0.05);
+        transition: 0.3s;
+    }
+    .achievement-card:hover .icon-hexagon {
+        border-radius: 50%;
+        background: #fff;
+    }
+    .achievement-img {
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+    }
+
+    /* Meta Info Box */
+    .rounded-lg { border-radius: 12px; }
+    .bg-light { background-color: #f8fafc !important; }
+    .btn-soft-primary { background-color: #eef2ff; color: #4f46e5; }
+    .btn-soft-primary:hover { background-color: #4f46e5; color: white; }
+
+    /* Badge Style */
+    .badge-outline-info {
+        border: 1px solid #e0f2fe;
+        color: #0369a1;
+        background: transparent;
+        font-size: 11px;
+    }
+</style>
+
+{% endblock %}
